@@ -43,6 +43,11 @@ test("malformed and duplicate tokens are dropped and reported", () => {
   });
 });
 
+test("block-attribute tokens (.class #id --property=value) are left to the renderer, not reported", () => {
+  const read = parseContainerAttributes("Rusia {.lost #rusia --md-color-link=crimson span=2}");
+  assert.deepEqual(plain(read), { values: { span: "2" }, dropped: [] });
+});
+
 test("past 16 pairs the rest is dropped and reported once", () => {
   const pairs = Array.from({ length: 20 }, (_, index) => `k${index}=v`).join(" ");
   const read = parseContainerAttributes(`{${pairs}}`);

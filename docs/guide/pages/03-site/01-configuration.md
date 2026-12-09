@@ -31,5 +31,7 @@ export default {
 | `editUrl` | `""` | Prefix of the "Edit this page" link; the page's file is appended. |
 | `lastUpdated` | `false` | "Last updated on" from each file's last git commit. |
 | `search` | `true` | `false` writes no index and no search box. |
+| `headTags` | `[]` | Raw HTML added at the end of every `<head>`: fonts, your own stylesheets and scripts. Not escaped. |
+| `strings` | English | The interface's words, for a site in another language. Give only the ones you change, such as `{ onThisPage: "En esta página", copy: "Copiar" }`; `site/config.ts` lists every key. |
 | `render` | `{}` | Options for the renderer, such as a `highlight(code, lang)` function. |
 | `templates` | `{}` | Replace any part of the page; see [Themes and templates](04-themes-and-templates.md). |

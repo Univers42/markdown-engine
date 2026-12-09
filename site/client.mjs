@@ -3,6 +3,13 @@
 // switch, copy buttons on code, and the current section in the page contents.
 // CI keeps it under 10 KB gzipped (tests/site-seo.test.cjs).
 (() => {
+  let words = {};
+  try {
+    words = JSON.parse(document.body.dataset.meStrings ?? "{}");
+  } catch {
+    // A broken attribute leaves the English words below.
+  }
+  const say = (key, fallback) => words[key] ?? fallback;
   const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
   const box = document.querySelector(".me-search");
@@ -62,11 +69,11 @@
   const themeButton = document.querySelector(".me-theme");
   if (themeButton) {
     const themes = ["auto", "light", "dark", "high-contrast"];
-    const names = { auto: "Auto", light: "Light", dark: "Dark", "high-contrast": "High contrast" };
+    const names = { auto: say("themeAuto", "Auto"), light: say("themeLight", "Light"), dark: say("themeDark", "Dark"), "high-contrast": say("themeHighContrast", "High contrast") };
     const label = () => {
       const theme = root.dataset.theme ?? "auto";
       themeButton.textContent = names[theme] ?? theme;
-      themeButton.setAttribute("aria-label", `Theme: ${names[theme] ?? theme}. Change it.`);
+      themeButton.setAttribute("aria-label", `${say("theme", "Theme")}: ${names[theme] ?? theme}`);
     };
     themeButton.hidden = false;
     label();
@@ -90,14 +97,14 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "me-copy";
-      button.textContent = "Copy";
+      button.textContent = say("copy", "Copy");
       button.setAttribute("aria-live", "polite");
       button.addEventListener("click", () => {
         navigator.clipboard.writeText(code.textContent).then(
-          () => (button.textContent = "Copied"),
-          () => (button.textContent = "Copy failed"),
+          () => (button.textContent = say("copied", "Copied")),
+          () => (button.textContent = say("copyFailed", "Copy failed")),
         );
-        setTimeout(() => (button.textContent = "Copy"), 1500);
+        setTimeout(() => (button.textContent = say("copy", "Copy")), 1500);
       });
       const frame = document.createElement("div");
       frame.className = "me-code";

@@ -4,9 +4,39 @@
 import { existsSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SiteConfig } from "./types";
+import type { SiteConfig, Strings } from "./types";
 
 export const CONFIG_FILE = "markengine.config.mjs";
+
+export const DEFAULT_STRINGS: Strings = {
+  skipToContent: "Skip to content",
+  menu: "Menu",
+  showNavigation: "Show the navigation",
+  search: "Search",
+  searchSite: "Search the site",
+  searchResults: "Search results",
+  noResults: "No results",
+  pages: "Pages",
+  breadcrumbs: "Breadcrumbs",
+  onThisPage: "On this page",
+  tags: "Tags",
+  tagged: "Tagged",
+  editPage: "Edit this page",
+  lastUpdated: "Last updated on",
+  previousNext: "Previous and next pages",
+  previous: "Previous",
+  next: "Next",
+  notFoundTitle: "Page not found",
+  notFoundText: "Nothing lives at this address. Try the search, or the pages in the menu.",
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Copy failed",
+  theme: "Theme",
+  themeAuto: "Auto",
+  themeLight: "Light",
+  themeDark: "Dark",
+  themeHighContrast: "High contrast",
+};
 
 /** The settings of the site in `root`, with every path made absolute. */
 export async function loadConfig(root: string, overrides: Partial<SiteConfig> = {}): Promise<SiteConfig> {
@@ -28,8 +58,10 @@ export async function loadConfig(root: string, overrides: Partial<SiteConfig> = 
     editUrl: "",
     lastUpdated: false,
     search: true,
+    headTags: [],
     ...loaded,
     ...overrides,
+    strings: { ...DEFAULT_STRINGS, ...loaded.strings, ...overrides.strings },
   };
   config.baseUrl = `/${config.baseUrl.replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
   config.url = config.url.replace(/\/+$/, "");

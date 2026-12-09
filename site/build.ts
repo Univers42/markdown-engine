@@ -81,7 +81,7 @@ export async function build(root: string, overrides: Partial<SiteConfig> = {}, o
   for (const asset of assets) cpSync(join(config.docsDir, asset), join(config.outDir, asset));
   for (const [name, content] of generated) write(join(config.outDir, site.assets[name]), content);
   for (const page of [...pages, ...tagPages]) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
-  writeUnlessGiven(config.outDir, "404.html", () => site.templates.page(notFoundPage(), site));
+  writeUnlessGiven(config.outDir, "404.html", () => site.templates.page(notFoundPage(config.strings), site));
   if (config.url) {
     writeUnlessGiven(config.outDir, "sitemap.xml", () => sitemap(pages, site));
     writeUnlessGiven(config.outDir, "robots.txt", () => `User-agent: *\nAllow: /\nSitemap: ${config.url}${site.href("sitemap.xml")}\n`);
@@ -173,8 +173,8 @@ function tagPagesOf(pages: Page[], site: Site): Page[] {
   });
   const tags = [...byTag.keys()].sort((a, b) => a.localeCompare(b));
   return [
-    listPage("/tags/", "Tags", tags.map((tag) => [tagRoute(tag), `${tag} (${byTag.get(tag)?.length ?? 0})`])),
-    ...tags.map((tag) => listPage(tagRoute(tag), `Tagged “${tag}”`, (byTag.get(tag) ?? []).map((page) => [page.route, page.title]))),
+    listPage("/tags/", site.config.strings.tags, tags.map((tag) => [tagRoute(tag), `${tag} (${byTag.get(tag)?.length ?? 0})`])),
+    ...tags.map((tag) => listPage(tagRoute(tag), `${site.config.strings.tagged} “${tag}”`, (byTag.get(tag) ?? []).map((page) => [page.route, page.title]))),
   ];
 }
 

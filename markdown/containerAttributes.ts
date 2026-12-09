@@ -15,6 +15,7 @@ const MAX_ATTRIBUTE_PAIRS = 16;
 // Anchored, two disjoint classes split by `=`: linear, no backtracking.
 const PAIR_RE = /^([A-Za-z][A-Za-z0-9_-]*)=([^\s{}"'=]+)$/;
 const WHITESPACE_RE = /\s/;
+const BLOCK_ATTRIBUTE_RE = /^(?:[.#]|--)/;
 
 /** The text inside the trailing `{…}`, or null when the opener has none. O(n). */
 function attributeText(params: string): string | null {
@@ -51,6 +52,8 @@ export function parseContainerAttributes(params: string | undefined): ContainerA
   const out: ContainerAttributes = { values: Object.create(null) as Record<string, string>, dropped: [] };
   const tokens = boundedTokens(text, out.dropped);
   for (let index = 0; index < tokens.length; index++) {
+    // `.class`, `#id` and `--property=value` are block attributes (renderers/blockAttributes.ts), not pairs.
+    if (BLOCK_ATTRIBUTE_RE.test(tokens[index])) continue;
     if (!addPair(tokens[index], out, Object.keys(out.values).length)) {
       out.dropped.push("pairs");
       break;

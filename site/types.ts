@@ -28,6 +28,41 @@ export interface SiteConfig {
   lastUpdated: boolean;
   /** `false` builds no search index and shows no search box. Default true. */
   search: boolean;
+  /** Raw HTML added at the end of every page's `<head>`: fonts, stylesheets, scripts. Not escaped. */
+  headTags: string[];
+  /** The interface's words, for a site not in English. The config may give only some. */
+  strings: Strings;
+}
+
+/** Every word the layout and the browser script show or announce. */
+export interface Strings {
+  skipToContent: string;
+  menu: string;
+  showNavigation: string;
+  search: string;
+  searchSite: string;
+  searchResults: string;
+  noResults: string;
+  pages: string;
+  breadcrumbs: string;
+  onThisPage: string;
+  tags: string;
+  tagged: string;
+  editPage: string;
+  lastUpdated: string;
+  previousNext: string;
+  previous: string;
+  next: string;
+  notFoundTitle: string;
+  notFoundText: string;
+  copy: string;
+  copied: string;
+  copyFailed: string;
+  theme: string;
+  themeAuto: string;
+  themeLight: string;
+  themeDark: string;
+  themeHighContrast: string;
 }
 
 export interface Page {

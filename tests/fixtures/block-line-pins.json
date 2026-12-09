@@ -97,7 +97,7 @@
   [":::note a\rb\nx\n:::",[{"type":"paragraph","children":[{"type":"text","value":":::note a\rb"}]},{"type":"paragraph","children":[{"type":"text","value":"x"}]},{"type":"paragraph","children":[{"type":"text","value":":::"}]}]],
   [":::note x\ny\n:::",[{"type":"container","kind":"note","params":"x","children":[{"type":"paragraph","children":[{"type":"text","value":"y"}]}]}]],
   [":::1a\nx\n:::",[{"type":"paragraph","children":[{"type":"text","value":":::1a"}]},{"type":"paragraph","children":[{"type":"text","value":"x"}]},{"type":"paragraph","children":[{"type":"text","value":":::"}]}]],
-  [":::note{.cls #id}\nx\n:::",[{"type":"container","kind":"note","params":"{.cls #id}","attributes":{"values":{},"dropped":["malformed","malformed"]},"children":[{"type":"paragraph","children":[{"type":"text","value":"x"}]}]}]],
+  [":::note{.cls #id}\nx\n:::",[{"type":"container","kind":"note","params":"{.cls #id}","attributes":{"values":{},"dropped":[]},"children":[{"type":"paragraph","children":[{"type":"text","value":"x"}]}]}]],
   ["::: note-x_1 {key=v}\n::: inner\ny\n:::\n:::",[{"type":"container","kind":"note-x_1","params":"{key=v}","attributes":{"values":{"key":"v"},"dropped":[]},"children":[{"type":"container","kind":"inner","children":[{"type":"paragraph","children":[{"type":"text","value":"y"}]}]}]}]],
   [":::Note\n:::",[{"type":"container","kind":"note","children":[]}]],
   ["::: tip x\nz\n:::",[{"type":"container","kind":"tip","params":"x","children":[{"type":"paragraph","children":[{"type":"text","value":"z"}]}]}]],

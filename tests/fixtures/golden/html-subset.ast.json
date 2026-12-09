@@ -1,0 +1,1576 @@
+[
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "text",
+    "value": "markdown"
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "1. Pruebas de Encabezados"
+   }
+  ],
+  "id": "1-pruebas-de-encabezados"
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "H1 Grande"
+   }
+  ],
+  "id": "h1-grande"
+ },
+ {
+  "type": "heading",
+  "level": 2,
+  "children": [
+   {
+    "type": "text",
+    "value": "H2 Normal"
+   }
+  ],
+  "id": "h2-normal"
+ },
+ {
+  "type": "heading",
+  "level": 3,
+  "children": [
+   {
+    "type": "text",
+    "value": "H3 Sutil"
+   }
+  ],
+  "id": "h3-sutil"
+ },
+ {
+  "type": "heading",
+  "level": 4,
+  "children": [
+   {
+    "type": "text",
+    "value": "H4 Pequeño"
+   }
+  ],
+  "id": "h4-pequeo"
+ },
+ {
+  "type": "heading",
+  "level": 5,
+  "children": [
+   {
+    "type": "text",
+    "value": "H5 Muy pequeño"
+   }
+  ],
+  "id": "h5-muy-pequeo"
+ },
+ {
+  "type": "heading",
+  "level": 6,
+  "children": [
+   {
+    "type": "text",
+    "value": "H6 Mínimo"
+   }
+  ],
+  "id": "h6-mnimo"
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "2. Énfasis y Estilos de Texto"
+   }
+  ],
+  "id": "2-nfasis-y-estilos-de-texto"
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "italic",
+    "children": [
+     {
+      "type": "text",
+      "value": "Este texto es cursiva con asteriscos."
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " "
+   },
+   {
+    "type": "italic",
+    "children": [
+     {
+      "type": "text",
+      "value": "Este texto es cursiva con guiones bajos."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "bold",
+    "children": [
+     {
+      "type": "text",
+      "value": "Este texto es negrita con asteriscos."
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " "
+   },
+   {
+    "type": "underline",
+    "children": [
+     {
+      "type": "text",
+      "value": "Este texto es negrita con guiones bajos."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "bold_italic",
+    "children": [
+     {
+      "type": "text",
+      "value": "Negrita e Italica combinadas"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " "
+   },
+   {
+    "type": "strikethrough",
+    "children": [
+     {
+      "type": "text",
+      "value": "Texto tachado (GFM)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "bold",
+    "children": [
+     {
+      "type": "text",
+      "value": "Negrita con "
+     },
+     {
+      "type": "italic",
+      "children": [
+       {
+        "type": "text",
+        "value": "cursiva interna"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " y viceversa."
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "3. Listas (Anidamiento y Mezcla)"
+   }
+  ],
+  "id": "3-listas-anidamiento-y-mezcla"
+ },
+ {
+  "type": "unordered_list",
+  "children": [
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Elemento 1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Elemento 2"
+       }
+      ]
+     },
+     {
+      "type": "unordered_list",
+      "children": [
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "value": "Sub-elemento indentado (4 espacios)"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "value": "Otro sub-elemento"
+           }
+          ]
+         },
+         {
+          "type": "ordered_list",
+          "start": 1,
+          "children": [
+           {
+            "type": "list_item",
+            "children": [
+             {
+              "type": "paragraph",
+              "children": [
+               {
+                "type": "text",
+                "value": "Lista numerada interna"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "type": "list_item",
+            "children": [
+             {
+              "type": "paragraph",
+              "children": [
+               {
+                "type": "text",
+                "value": "Segundo ítem"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Elemento 3 con "
+       },
+       {
+        "type": "code",
+        "value": "código embebido"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "ordered_list",
+  "start": 1,
+  "children": [
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Uno"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Dos"
+       }
+      ]
+     },
+     {
+      "type": "unordered_list",
+      "children": [
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "value": "Mezclando viñetas dentro de números"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "value": "Otro más"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Tres"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "task_list",
+  "children": [
+   {
+    "type": "task_item",
+    "checked": true,
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Hacer la compra "
+       },
+       {
+        "type": "emoji",
+        "value": "⚠️",
+        "raw": "warning"
+       },
+       {
+        "type": "text",
+        "value": " "
+       },
+       {
+        "type": "emoji",
+        "value": "✅",
+        "raw": "check"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "task_item",
+    "checked": false,
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Comerse la comida "
+       },
+       {
+        "type": "emoji",
+        "value": "😄",
+        "raw": "smile"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "task_item",
+    "checked": true,
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "Evacuar la comida "
+       },
+       {
+        "type": "emoji",
+        "value": "👋",
+        "raw": "wave"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "4. Enlaces e Imágenes"
+   }
+  ],
+  "id": "4-enlaces-e-imgenes"
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "link",
+    "href": "https://google.com",
+    "children": [
+     {
+      "type": "text",
+      "value": "Enlace simple a Google"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " "
+   },
+   {
+    "type": "link",
+    "href": "https://google.com",
+    "title": "Buscador de Google",
+    "children": [
+     {
+      "type": "text",
+      "value": "Enlace con título"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " Enlace directo: "
+   },
+   {
+    "type": "link",
+    "href": "https://github.com",
+    "children": [
+     {
+      "type": "text",
+      "value": "https://github.com"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "text",
+    "value": "Imagen con Alt Text:"
+   },
+   {
+    "type": "text",
+    "value": " "
+   },
+   {
+    "type": "image",
+    "src": "https://markdown-here.com",
+    "alt": "Logo Markdown"
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "5. Bloques de Código (Code Blocks)"
+   }
+  ],
+  "id": "5-bloques-de-cdigo-code-blocks"
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "code",
+    "value": "Código en línea (inline code)"
+   },
+   {
+    "type": "text",
+    "value": " con caracteres raros: "
+   },
+   {
+    "type": "code",
+    "value": "< > / \\\\ * _\\"
+   }
+  ]
+ },
+ {
+  "type": "code_block",
+  "lang": "python",
+  "value": "# Bloque de código con resaltado de sintaxis\ndef hola_mundo():\n    print(\"Hola, Markdown Engine!\")\n    return True"
+ },
+ {
+  "type": "table",
+  "head": {
+   "type": "table_row",
+   "cells": [
+    {
+     "type": "table_cell",
+     "children": [
+      {
+       "type": "text",
+       "value": "Layer"
+      }
+     ]
+    },
+    {
+     "type": "table_cell",
+     "children": [
+      {
+       "type": "text",
+       "value": "Technology"
+      }
+     ]
+    },
+    {
+     "type": "table_cell",
+     "children": [
+      {
+       "type": "text",
+       "value": "Version"
+      }
+     ]
+    }
+   ]
+  },
+  "rows": [
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Backend"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "NestJS"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Frontend"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "React + Vite"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "19 / 6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Language"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "TypeScript strict"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "5.7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "ORM"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Prisma"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Database"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "PostgreSQL"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "16"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Cache / Pub-Sub"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Redis"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Package manager"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "pnpm workspaces"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "10"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Reverse proxy"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "nginx"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "—"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Containerization"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Docker Compose"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "—"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "Styling"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "SCSS design system"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "—"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "alignments": [
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "tip",
+  "title": [
+   {
+    "type": "text",
+    "value": "tip"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "Keep working on the MVP"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "note",
+  "title": [
+   {
+    "type": "text",
+    "value": "note"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "Finish the MVP"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "error",
+  "title": [
+   {
+    "type": "text",
+    "value": "error"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "The MVP is not finished"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "faq",
+  "title": [
+   {
+    "type": "text",
+    "value": "faq"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "FAQ me"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "todo",
+  "title": [
+   {
+    "type": "text",
+    "value": "todo"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "Finish the MVP"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "example",
+  "title": [
+   {
+    "type": "text",
+    "value": "example"
+   }
+  ],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "Example me that MVP"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "code_block",
+  "lang": "mermaid",
+  "value": "graph TB\n    Browser\n\n    subgraph Compose[\"Docker Compose\"]\n        Nginx[\"nginx  ·  :80\"]\n        Frontend[\"React + Vite  ·  :5173\"]\n        Backend[\"NestJS  ·  :3000\"]\n        WS[\"WebSocket Gateway\"]\n        PG[(\"PostgreSQL  ·  :5432\")]\n        Redis[(\"Redis  ·  :6379\")]\n    end\n\n    OAuth[\"42 OAuth 2.0\"]\n\n    Browser -->|\"HTTP / WS\"| Nginx\n    Nginx --> Frontend\n    Nginx --> Backend\n    Backend --> WS\n    Backend -->|\"Prisma ORM\"| PG\n    Backend --> Redis\n    Backend -->|\"token exchange\"| OAuth\n\n    style Compose fill:#f8fafc,stroke:#cbd5e1,color:#1e293b\n    style Frontend fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f\n    style Backend fill:#ede9fe,stroke:#7c3aed,color:#3b1f6e\n    style WS fill:#ede9fe,stroke:#7c3aed,color:#3b1f6e\n    style PG fill:#dcfce7,stroke:#22c55e,color:#14532d\n    style Redis fill:#fecaca,stroke:#dc2626,color:#7f1d1d\n    style Nginx fill:#fef3c7,stroke:#d97706,color:#78350f\n    style OAuth fill:#fce7f3,stroke:#db2777,color:#831843"
+ },
+ {
+  "type": "heading",
+  "level": 2,
+  "children": [
+   {
+    "type": "text",
+    "value": "Edge cases"
+   }
+  ],
+  "id": "edge-cases"
+ },
+ {
+  "type": "heading",
+  "level": 1,
+  "children": [
+   {
+    "type": "text",
+    "value": "Setext heading"
+   }
+  ],
+  "id": "setext-heading"
+ },
+ {
+  "type": "blockquote",
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "quote with "
+     },
+     {
+      "type": "bold",
+      "children": [
+       {
+        "type": "text",
+        "value": "bold"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "value": " and a "
+     },
+     {
+      "type": "link",
+      "href": "https://example.com",
+      "title": "title",
+      "children": [
+       {
+        "type": "text",
+        "value": "link"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "blockquote",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "nested quote"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "unordered_list",
+  "children": [
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "one"
+       }
+      ]
+     },
+     {
+      "type": "unordered_list",
+      "children": [
+       {
+        "type": "list_item",
+        "children": [
+         {
+          "type": "paragraph",
+          "children": [
+           {
+            "type": "text",
+            "value": "two"
+           }
+          ]
+         },
+         {
+          "type": "unordered_list",
+          "children": [
+           {
+            "type": "list_item",
+            "children": [
+             {
+              "type": "paragraph",
+              "children": [
+               {
+                "type": "text",
+                "value": "three"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "ordered_list",
+  "start": 1,
+  "children": [
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "first"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "list_item",
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "second"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "task_list",
+  "children": [
+   {
+    "type": "task_item",
+    "checked": true,
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "done"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "task_item",
+    "checked": false,
+    "children": [
+     {
+      "type": "paragraph",
+      "children": [
+       {
+        "type": "text",
+        "value": "todo"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "table",
+  "head": {
+   "type": "table_row",
+   "cells": [
+    {
+     "type": "table_cell",
+     "children": [
+      {
+       "type": "text",
+       "value": "a"
+      }
+     ]
+    },
+    {
+     "type": "table_cell",
+     "children": [
+      {
+       "type": "text",
+       "value": "b"
+      }
+     ]
+    }
+   ]
+  },
+  "rows": [
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "1"
+       }
+      ]
+     },
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "table_row",
+    "cells": [
+     {
+      "type": "table_cell",
+      "children": [
+       {
+        "type": "text",
+        "value": "ragged"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "alignments": [
+   "left",
+   "right"
+  ]
+ },
+ {
+  "type": "container",
+  "kind": "tip",
+  "params": "Title here {id=x}",
+  "attributes": {
+   "values": {
+    "id": "x"
+   },
+   "dropped": []
+  },
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "inside a container"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "callout",
+  "kind": "warning",
+  "title": [],
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "careful"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "definition_list",
+  "items": [
+   {
+    "term": [
+     {
+      "type": "text",
+      "value": "Term"
+     }
+    ],
+    "definitions": [
+     [
+      {
+       "type": "text",
+       "value": "definition"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "text",
+    "value": "text with footnote"
+   },
+   {
+    "type": "footnote_ref",
+    "label": "n"
+   },
+   {
+    "type": "text",
+    "value": " and "
+   },
+   {
+    "type": "code",
+    "value": "code"
+   },
+   {
+    "type": "text",
+    "value": " and "
+   },
+   {
+    "type": "strikethrough",
+    "children": [
+     {
+      "type": "text",
+      "value": "strike"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " and "
+   },
+   {
+    "type": "highlight",
+    "children": [
+     {
+      "type": "text",
+      "value": "mark"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " and "
+   },
+   {
+    "type": "emoji",
+    "value": "😂",
+    "raw": "joy"
+   }
+  ]
+ },
+ {
+  "type": "footnote_def",
+  "label": "n",
+  "children": [
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "the note"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "html_element",
+  "tag": "details",
+  "attrs": {},
+  "children": [
+   {
+    "type": "html_element",
+    "tag": "summary",
+    "attrs": {},
+    "children": [
+     {
+      "type": "text",
+      "value": "More"
+     }
+    ]
+   },
+   {
+    "type": "paragraph",
+    "children": [
+     {
+      "type": "text",
+      "value": "hidden "
+     },
+     {
+      "type": "bold",
+      "children": [
+       {
+        "type": "text",
+        "value": "markdown"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "paragraph",
+  "children": []
+ },
+ {
+  "type": "paragraph",
+  "children": [
+   {
+    "type": "link",
+    "href": "javascript:alert(1)",
+    "children": [
+     {
+      "type": "text",
+      "value": "bad"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " and "
+   },
+   {
+    "type": "link",
+    "href": "https://example.com",
+    "children": [
+     {
+      "type": "text",
+      "value": "https://example.com"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "value": " and https://bare.example.com"
+   }
+  ]
+ },
+ {
+  "type": "thematic_break"
+ },
+ {
+  "type": "code_block",
+  "lang": "ts",
+  "meta": "title=\"a.ts\" {1,3}",
+  "value": "const a = 1;"
+ },
+ {
+  "type": "code_block",
+  "lang": "",
+  "value": "unclosed fence\n"
+ }
+]

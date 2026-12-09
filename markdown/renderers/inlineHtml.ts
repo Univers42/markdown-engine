@@ -36,6 +36,9 @@ export interface InlineHtmlOptions {
   // `{{expr}}` → its display value. null (or no resolver) keeps the literal source,
   // so an unknown name in pasted Vue/Jinja text is shown unchanged.
   resolveVariable?: (expr: string) => ResolvedVariable | null;
+  // The block renderer's override hook: its HTML for the node, or undefined
+  // for the default. Absent, a node costs one comparison.
+  override?: (node: InlineNode, renderDefault: () => string, renderChildren: () => string) => string | undefined;
 }
 
 export interface ResolvedVariable {
@@ -72,7 +75,7 @@ function renderCodeRich(node: Extract<InlineNode, { type: "code_rich" }>, option
   return `<code class="inline-code" data-inline-type="code" style="${esc(style)}">${renderChildren(codeChildren, options)}</code>`;
 }
 
-function inlineNodesToPlainText(nodes: InlineNode[]): string {
+export function inlineNodesToPlainText(nodes: InlineNode[]): string {
   return nodes
     .map((n) => {
       if (n.type === "text" || n.type === "code" || n.type === "emoji") return n.value;
@@ -166,6 +169,18 @@ function renderInlineMath(node: Extract<InlineNode, { type: "math_inline" }>, op
 }
 
 function renderInlineNodeToHtml(node: InlineNode, options: ResolvedInlineHtmlOptions): string {
+  if (options.override !== undefined) {
+    const custom = options.override(
+      node,
+      () => renderInlineNodeByDefault(node, options),
+      () => ("children" in node ? renderChildren(node.children, options) : ""),
+    );
+    if (custom !== undefined) return custom;
+  }
+  return renderInlineNodeByDefault(node, options);
+}
+
+function renderInlineNodeByDefault(node: InlineNode, options: ResolvedInlineHtmlOptions): string {
   switch (node.type) {
     case "text":
       return esc(node.value);

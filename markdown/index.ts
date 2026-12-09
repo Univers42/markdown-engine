@@ -93,3 +93,6 @@ export {
 } from "./shortcuts";
 export { renderInlineToReact } from "./shortcutsReact";
 export type { BlockDetection } from "./shortcuts";
+export { renderDocument, type RenderedDocument } from "./renderers/renderDocument";
+export type { RenderContext, RenderOverride, RenderOverrides } from "./renderers/renderContext";
+export { collectHeadings, type HeadingEntry } from "./headings";

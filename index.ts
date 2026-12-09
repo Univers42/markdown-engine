@@ -275,3 +275,39 @@ export { containsBareUrlShape } from "./markdown/parserInlineMatchers";
  * if (diagnostics.length > 0) console.error(formatDiagnostics(diagnostics, source, { file: "README.md" }));
  */
 export { formatDiagnostics, type FormatDiagnosticsOptions } from "./markdown/formatDiagnostics";
+
+/**
+ * Render a document and get back what happened: the HTML, the diagnostics
+ * (a failing override or transform is reported, never thrown) and the headings.
+ *
+ * @example
+ * import { parseDocument, renderDocument } from "markengine";
+ * const { blocks } = parseDocument(source);
+ * const { html, diagnostics, headings } = renderDocument(blocks, {
+ *   render: { heading: (node, ctx) => `<h${node.level} class="title">${ctx.children()}</h${node.level}>` },
+ *   containers: { note: (node, ctx) => `<aside class="note">${ctx.children()}</aside>` },
+ *   codeBlocks: { mermaid: (node, ctx) => `<pre class="mermaid">${ctx.escape(node.value)}</pre>` },
+ * });
+ */
+export { renderDocument, type RenderedDocument } from "./markdown/renderers/renderDocument";
+
+/**
+ * What an override receives and returns. A returned string is inserted as is;
+ * `undefined` keeps the default rendering.
+ *
+ * @example
+ * import type { RenderOverrides } from "markengine";
+ * const render: RenderOverrides = { link: (node, ctx) => `<a href="${ctx.escape(node.href)}">${ctx.children()}</a>` };
+ */
+export type { RenderContext, RenderOverride, RenderOverrides } from "./markdown/renderers/renderContext";
+
+/**
+ * Every heading of a document in order, nested ones included: the input of a
+ * table of contents.
+ *
+ * @example
+ * import { collectHeadings, parse } from "markengine";
+ * collectHeadings(parse("# Guide\n\n## Install"));
+ * // [{ level: 1, id: "guide", text: "Guide", line: undefined }, { level: 2, id: "install", ... }]
+ */
+export { collectHeadings, type HeadingEntry } from "./markdown/headings";

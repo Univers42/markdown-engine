@@ -444,11 +444,12 @@
  *   :::quote > a blockquote            a large centred pull quote
  *   :::compare > :::column :::column   two sides, the first good, the last bad
  *   :::grid {.numbered}                cards counted 01, 02, … (blockAttributes)
+ *   :::figure > image, then caption  a wide picture, the caption below it
  *   :::steps > an ordered list         numbered discs on a running line
  *   :::tabs > :::tab Name, or code     tabs without a script (option tabs)
  *   wrapperClass "markdown-body md-numbered"   numbered sections and contents
  */
-.markdown-body :is(.md-container-stats, .md-container-timeline, .md-container-quote, .md-container-compare, .md-container-steps) {
+.markdown-body :is(.md-container-stats, .md-container-timeline, .md-container-quote, .md-container-compare, .md-container-steps, .md-container-figure) {
   padding: 0;
   border: 0;
   background: transparent;
@@ -677,6 +678,24 @@
 
 @media (prefers-reduced-motion: reduce) {
   .markdown-body .md-container-grid > .md-container-card:hover { transform: none; }
+}
+
+/* Figure: the picture at full width, its caption muted and centred below. */
+.markdown-body .md-container-figure { margin-block: var(--md-space-5); }
+.markdown-body .md-container-figure > p { max-width: none; margin: 0; }
+.markdown-body .md-container-figure img {
+  display: block;
+  width: 100%;
+  border-radius: var(--md-radius);
+  box-shadow: var(--md-shadow);
+}
+
+.markdown-body .md-container-figure > p:not(:has(img)) {
+  max-width: 60ch;
+  margin: var(--md-space-3) auto 0;
+  color: var(--md-color-muted);
+  font-size: var(--md-font-size-small);
+  text-align: center;
 }
 
 /* Tabs (option tabs): the labels in a row, the panel after the checked radio below them. */

@@ -12,6 +12,7 @@
 
 const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
 const HOST_PREFIX = /^[^\s/]*/;
+const MARKDOWN_FILE = /^[^\s/?#]+\.(md|mdx|omd|markdown)([?#]|$)/i;
 
 /**
  * Answers exactly what the regex it replaced answered (kept as the oracle in
@@ -19,10 +20,11 @@ const HOST_PREFIX = /^[^\s/]*/;
  * (osionos#240 S1). Its `.*` could not cross a line terminator, so one
  * rejects outright; otherwise the domain is the longest run without whitespace or `/`, its
  * first dot needs a character on each side, and what follows the domain must be nothing, a
- * `/`, or a `?`/`#` already inside the domain after that dot.
+ * `/`, or a `?`/`#` already inside the domain after that dot. A Markdown file name
+ * (`intro.md`, `guide.markdown#setup`) is a relative link to a document, not a domain.
  */
 function isSchemelessDomain(href: string) {
-  if (LINE_TERMINATOR.test(href)) {
+  if (LINE_TERMINATOR.test(href) || MARKDOWN_FILE.test(href)) {
     return false;
   }
   const host = HOST_PREFIX.exec(href)?.[0] ?? "";

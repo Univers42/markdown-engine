@@ -1,5 +1,6 @@
 // The site generator's shared types: its settings, a page, and the templates.
 
+import type { Diagnostic } from "../markdown/diagnostics";
 import type { HeadingEntry } from "../markdown/headings";
 import type { HtmlRenderOptions } from "../markdown/renderers/html";
 import type { FrontMatter } from "./frontMatter";
@@ -86,4 +87,9 @@ export interface Templates {
   toc: Template;
   pageFooter: Template;
   pager: Template;
+}
+
+export interface FileDiagnostic extends Diagnostic {
+  /** The page's path in the docs folder; absent for a problem of the whole site. */
+  file?: string;
 }

@@ -7,7 +7,6 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, relative, sep } from "node:path";
 import { escapeHtml } from "../renderCore";
-import type { Diagnostic } from "../markdown/diagnostics";
 import { docsPreset } from "../markdown/docsPreset";
 import { parseDocument } from "../markdown/document";
 import { renderDocument } from "../markdown/renderers/renderDocument";
@@ -21,13 +20,9 @@ import { parseFrontMatter, type FrontMatter } from "./frontMatter";
 import { defaultTemplates, tagRoute } from "./layout";
 import { buildSidebar, readingOrder } from "./nav";
 import { numberPrefix } from "./routes";
-import type { Category, Page, Site, SiteConfig } from "./types";
+import { checkLinks } from "./links";
+import type { Category, FileDiagnostic, Page, Site, SiteConfig } from "./types";
 import { isPageFile, outputFileOf, routeOf } from "./routes";
-
-export interface FileDiagnostic extends Diagnostic {
-  /** The page's path in the docs folder; absent for a problem of the whole site. */
-  file?: string;
-}
 
 export interface BuildResult {
   config: SiteConfig;
@@ -39,8 +34,13 @@ export interface BuildResult {
   site?: Site;
 }
 
+export interface BuildOptions {
+  /** `false` checks the site without writing it. Default true. */
+  write?: boolean;
+}
+
 /** Builds the site in `root`. */
-export async function build(root: string, overrides: Partial<SiteConfig> = {}): Promise<BuildResult> {
+export async function build(root: string, overrides: Partial<SiteConfig> = {}, options: BuildOptions = {}): Promise<BuildResult> {
   const config = await loadConfig(root, overrides);
   const diagnostics: FileDiagnostic[] = [];
   const sources = new Map<string, string>();
@@ -65,8 +65,11 @@ export async function build(root: string, overrides: Partial<SiteConfig> = {}): 
   }
   const site = siteOf(config, pages, readCategories(config.docsDir, pages, diagnostics));
   const tagPages = tagPagesOf(pages, site);
+  const assets = checkLinks(site, sources, diagnostics, tagPages);
+  if (options.write === false) return { config, pages, diagnostics, sources, site };
   rmSync(config.outDir, { recursive: true, force: true });
   if (existsSync(config.staticDir)) cpSync(config.staticDir, config.outDir, { recursive: true });
+  for (const asset of assets) cpSync(join(config.docsDir, asset), join(config.outDir, asset));
   write(join(config.outDir, "assets", "markengine.css"), [markengineCss, lightCss, darkCss, highContrastCss, siteCss].join("\n"));
   for (const page of [...pages, ...tagPages]) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
   return { config, pages, diagnostics, sources, site };

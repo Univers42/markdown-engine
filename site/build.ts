@@ -14,12 +14,14 @@ import markengineCss from "../styles/markengine.css";
 import darkCss from "../styles/themes/dark.css";
 import highContrastCss from "../styles/themes/high-contrast.css";
 import lightCss from "../styles/themes/light.css";
+import clientJs from "./client.mjs";
 import siteCss from "./site.css";
 import { loadConfig } from "./config";
 import { parseFrontMatter, type FrontMatter } from "./frontMatter";
 import { defaultTemplates, tagRoute } from "./layout";
 import { buildSidebar, readingOrder } from "./nav";
 import { numberPrefix } from "./routes";
+import { searchIndex } from "./search";
 import { checkLinks } from "./links";
 import type { Category, FileDiagnostic, Page, Site, SiteConfig } from "./types";
 import { isPageFile, outputFileOf, routeOf } from "./routes";
@@ -71,6 +73,8 @@ export async function build(root: string, overrides: Partial<SiteConfig> = {}, o
   if (existsSync(config.staticDir)) cpSync(config.staticDir, config.outDir, { recursive: true });
   for (const asset of assets) cpSync(join(config.docsDir, asset), join(config.outDir, asset));
   write(join(config.outDir, "assets", "markengine.css"), [markengineCss, lightCss, darkCss, highContrastCss, siteCss].join("\n"));
+  write(join(config.outDir, "assets", "markengine.js"), clientJs);
+  if (config.search) write(join(config.outDir, "assets", "search-index.json"), JSON.stringify(searchIndex(pages, site.href)));
   for (const page of [...pages, ...tagPages]) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
   return { config, pages, diagnostics, sources, site };
 }

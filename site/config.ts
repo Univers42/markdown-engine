@@ -25,6 +25,7 @@ export async function loadConfig(root: string, overrides: Partial<SiteConfig> = 
     templates: {},
     editUrl: "",
     lastUpdated: false,
+    search: true,
     ...loaded,
     ...overrides,
   };

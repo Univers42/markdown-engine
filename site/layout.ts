@@ -37,13 +37,19 @@ ${site.templates.footer(page, site)}
       `<title>${esc(title)}</title>`,
       description ? `<meta name="description" content="${esc(description)}">` : "",
       `<link rel="stylesheet" href="${esc(site.href("assets/markengine.css"))}">`,
+      `<script src="${esc(site.href("assets/markengine.js"))}" defer></script>`,
       ...stringList(page.data.css).map((href) => `<link rel="stylesheet" href="${esc(site.href(href))}">`),
     ];
     return lines.filter(Boolean).join("\n");
   },
   header: (_page, site) =>
     `<header class="me-header">${site.order.length > 1 ? `<label for="me-menu" class="me-menu-button">Menu</label>` : ""}` +
-    `<a class="me-brand" href="${esc(site.href(""))}">${esc(site.config.title)}</a></header>`,
+    `<a class="me-brand" href="${esc(site.href(""))}">${esc(site.config.title)}</a>` +
+    (site.config.search
+      ? `<div class="me-search" role="search" data-index="${esc(site.href("assets/search-index.json"))}" data-empty="No results" hidden>` +
+        `<input type="search" placeholder="Search" aria-label="Search the site" autocomplete="off"><ul></ul></div>`
+      : "") +
+    `</header>`,
   footer: () => "",
   sidebar: (page, site) => {
     if (site.order.length < 2) return "";

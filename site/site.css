@@ -8,6 +8,18 @@
   .me-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--md-color-border); background: var(--md-color-bg); }
   .me-brand { font-weight: 600; color: inherit; text-decoration: none; }
 
+  .me-search { position: relative; margin-left: auto; }
+  .me-search input { width: 14rem; padding: 0.4rem 0.75rem; border: 1px solid var(--md-color-border); border-radius: 6px; background: var(--md-color-surface); color: inherit; font: inherit; }
+  .me-search input:focus { outline: 2px solid var(--md-color-focus); outline-offset: 1px; }
+  .me-search ul { position: absolute; right: 0; top: calc(100% + 0.4rem); width: min(28rem, 90vw); max-height: 70vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; background: var(--md-color-bg); border: 1px solid var(--md-color-border); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.15); }
+  .me-search ul:empty { display: none; }
+  .me-search li { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--md-color-border); color: var(--md-color-muted); }
+  .me-search li:last-child { border-bottom: 0; }
+  .me-search a { display: block; color: inherit; text-decoration: none; }
+  .me-search a:hover, .me-search a:focus { color: var(--md-color-link); }
+  .me-search strong { display: block; color: var(--md-color-text); }
+  .me-search span { display: block; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   .me-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem; max-width: 90rem; margin: 0 auto; }
   .me-layout:not(:has(.me-sidebar)) { grid-template-columns: minmax(0, 1fr) 14rem; }
   .me-layout:not(:has(.me-toc)) { grid-template-columns: 16rem minmax(0, 1fr); }
@@ -61,6 +73,7 @@
   @media (max-width: 48rem) {
     .me-layout, .me-layout:not(:has(.me-toc)) { grid-template-columns: minmax(0, 1fr); }
     .me-menu-button { display: inline-block; }
+    .me-search input { width: 9rem; }
     .me-sidebar { display: none; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--md-color-border); }
     .me-menu-toggle:checked ~ .me-layout .me-sidebar { display: block; }
   }

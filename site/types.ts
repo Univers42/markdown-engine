@@ -26,6 +26,8 @@ export interface SiteConfig {
   editUrl: string;
   /** `true` shows each page's last commit date, read from git. */
   lastUpdated: boolean;
+  /** `false` builds no search index and shows no search box. Default true. */
+  search: boolean;
 }
 
 export interface Page {

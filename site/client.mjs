@@ -1,5 +1,7 @@
 // MarkEngine site script: everything that needs the browser, in one small
-// file. The page reads and navigates without it; it adds search.
+// file. The page reads and navigates without it; it adds search, the theme
+// switch, copy buttons on code, and the current section in the page contents.
+// CI keeps it under 10 KB gzipped (tests/site-seo.test.cjs).
 (() => {
   const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -54,5 +56,76 @@
         list.querySelector("a")?.click();
       }
     });
+  }
+
+  const root = document.documentElement;
+  const themeButton = document.querySelector(".me-theme");
+  if (themeButton) {
+    const themes = ["auto", "light", "dark", "high-contrast"];
+    const names = { auto: "Auto", light: "Light", dark: "Dark", "high-contrast": "High contrast" };
+    const label = () => {
+      const theme = root.dataset.theme ?? "auto";
+      themeButton.textContent = names[theme] ?? theme;
+      themeButton.setAttribute("aria-label", `Theme: ${names[theme] ?? theme}. Change it.`);
+    };
+    themeButton.hidden = false;
+    label();
+    themeButton.addEventListener("click", () => {
+      const next = themes[(themes.indexOf(root.dataset.theme ?? "auto") + 1) % themes.length];
+      if (next === "auto") delete root.dataset.theme;
+      else root.dataset.theme = next;
+      try {
+        if (next === "auto") localStorage.removeItem("me-theme");
+        else localStorage.setItem("me-theme", next);
+      } catch {
+        // Storage off: the choice lasts for this page.
+      }
+      label();
+    });
+  }
+
+  if (navigator.clipboard) {
+    for (const pre of document.querySelectorAll(".me-main pre")) {
+      const code = pre.querySelector("code") ?? pre;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "me-copy";
+      button.textContent = "Copy";
+      button.setAttribute("aria-live", "polite");
+      button.addEventListener("click", () => {
+        navigator.clipboard.writeText(code.textContent).then(
+          () => (button.textContent = "Copied"),
+          () => (button.textContent = "Copy failed"),
+        );
+        setTimeout(() => (button.textContent = "Copy"), 1500);
+      });
+      const frame = document.createElement("div");
+      frame.className = "me-code";
+      pre.replaceWith(frame);
+      frame.append(pre, button);
+    }
+  }
+
+  const tocLinks = [...document.querySelectorAll(".me-toc a")];
+  const sections = tocLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
+  if (sections.length > 0) {
+    let current;
+    let queued = false;
+    const mark = () => {
+      queued = false;
+      const line = innerHeight * 0.25;
+      const at = sections.filter((section) => section.getBoundingClientRect().top <= line).pop() ?? sections[0];
+      if (at === current) return;
+      current = at;
+      for (const link of tocLinks) {
+        if (link.hash === `#${encodeURIComponent(at.id)}` || link.hash === `#${at.id}`) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", () => {
+      if (!queued) requestAnimationFrame(mark);
+      queued = true;
+    }, { passive: true });
+    mark();
   }
 })();

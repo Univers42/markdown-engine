@@ -64,3 +64,8 @@ test("nav: a one-page site has no sidebar, menu or pager", async () => {
   assert.ok(!page.includes("me-sidebar") && !page.includes("me-menu") && !page.includes("me-pager"));
   assert.match(page, /me-toc/);
 });
+
+test("nav: labels with numbers sort as numbers", async () => {
+  const { result } = await built({ "docs/p10.md": "# Page 10", "docs/p2.md": "# Page 2", "docs/p1.md": "# Page 1" });
+  assert.deepStrictEqual(result.site.sidebar.map((item) => item.label), ["Page 1", "Page 2", "Page 10"]);
+});

@@ -20,6 +20,15 @@
   .me-search strong { display: block; color: var(--md-color-text); }
   .me-search span { display: block; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  .me-theme { padding: 0.35rem 0.7rem; border: 1px solid var(--md-color-border); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; margin-left: auto; }
+  .me-search + .me-theme { margin-left: 0; }
+  .me-theme:focus-visible, .me-copy:focus-visible { outline: 2px solid var(--md-color-focus); outline-offset: 1px; }
+
+  .me-code { position: relative; }
+  .me-copy { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.2rem 0.55rem; border: 1px solid var(--md-color-border); border-radius: 6px; background: var(--md-color-bg); color: var(--md-color-muted); font: inherit; font-size: 0.75rem; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+  .me-code:hover .me-copy, .me-copy:focus-visible { opacity: 1; }
+  @media (hover: none) { .me-copy { opacity: 1; } }
+
   .me-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem; max-width: 90rem; margin: 0 auto; }
   .me-layout:not(:has(.me-sidebar)) { grid-template-columns: minmax(0, 1fr) 14rem; }
   .me-layout:not(:has(.me-toc)) { grid-template-columns: 16rem minmax(0, 1fr); }
@@ -43,7 +52,8 @@
 
   .me-toc-title { margin: 0 0 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--md-color-muted); }
   .me-toc a { display: block; padding: 0.2rem 0; color: var(--md-color-muted); text-decoration: none; }
-  .me-toc a:hover { color: var(--md-color-link); }
+  .me-toc a:hover, .me-toc a[aria-current] { color: var(--md-color-link); }
+  .me-toc a[aria-current] { font-weight: 600; }
   .me-toc-3 { padding-left: 0.75rem; }
 
   .me-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--md-color-muted); }
@@ -77,8 +87,11 @@
     .me-sidebar { display: none; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--md-color-border); }
     .me-menu-toggle:checked ~ .me-layout .me-sidebar { display: block; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .me-sidebar summary::after, .me-copy { transition: none; }
+  }
   @media print {
-    .me-header, .me-sidebar, .me-toc, .me-pager, .me-menu-toggle { display: none; }
+    .me-header, .me-sidebar, .me-toc, .me-pager, .me-menu-toggle, .me-copy { display: none; }
     .me-layout { display: block; }
   }
 }

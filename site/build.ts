@@ -4,6 +4,7 @@
 // for a bad page: the page is reported and the rest of the site still builds.
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, relative, sep } from "node:path";
 import { escapeHtml } from "../renderCore";
@@ -18,7 +19,7 @@ import clientJs from "./client.mjs";
 import siteCss from "./site.css";
 import { loadConfig } from "./config";
 import { parseFrontMatter, type FrontMatter } from "./frontMatter";
-import { defaultTemplates, tagRoute } from "./layout";
+import { defaultTemplates, notFoundPage, tagRoute } from "./layout";
 import { buildSidebar, readingOrder } from "./nav";
 import { numberPrefix } from "./routes";
 import { searchIndex } from "./search";
@@ -68,14 +69,23 @@ export async function build(root: string, overrides: Partial<SiteConfig> = {}, o
   const site = siteOf(config, pages, readCategories(config.docsDir, pages, diagnostics));
   const tagPages = tagPagesOf(pages, site);
   const assets = checkLinks(site, sources, diagnostics, tagPages);
+  const generated = new Map([
+    ["markengine.css", [markengineCss, lightCss, darkCss, highContrastCss, siteCss].join("\n")],
+    ["markengine.js", clientJs],
+    ...(config.search ? [["search-index.json", JSON.stringify(searchIndex(pages, site.href))] as const] : []),
+  ]);
+  for (const [name, content] of generated) site.assets[name] = `assets/${hashedName(name, content)}`;
   if (options.write === false) return { config, pages, diagnostics, sources, site };
   rmSync(config.outDir, { recursive: true, force: true });
   if (existsSync(config.staticDir)) cpSync(config.staticDir, config.outDir, { recursive: true });
   for (const asset of assets) cpSync(join(config.docsDir, asset), join(config.outDir, asset));
-  write(join(config.outDir, "assets", "markengine.css"), [markengineCss, lightCss, darkCss, highContrastCss, siteCss].join("\n"));
-  write(join(config.outDir, "assets", "markengine.js"), clientJs);
-  if (config.search) write(join(config.outDir, "assets", "search-index.json"), JSON.stringify(searchIndex(pages, site.href)));
+  for (const [name, content] of generated) write(join(config.outDir, site.assets[name]), content);
   for (const page of [...pages, ...tagPages]) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
+  writeUnlessGiven(config.outDir, "404.html", () => site.templates.page(notFoundPage(), site));
+  if (config.url) {
+    writeUnlessGiven(config.outDir, "sitemap.xml", () => sitemap(pages, site));
+    writeUnlessGiven(config.outDir, "robots.txt", () => `User-agent: *\nAllow: /\nSitemap: ${config.url}${site.href("sitemap.xml")}\n`);
+  }
   return { config, pages, diagnostics, sources, site };
 }
 
@@ -112,6 +122,7 @@ function siteOf(config: SiteConfig, pages: Page[], categories: Map<string, Categ
     order: readingOrder(sidebar).flatMap((route) => byRoute.get(route) ?? []),
     templates: { ...defaultTemplates, ...config.templates },
     href: (path) => (/^[a-z][a-z\d+.-]*:/i.test(path) ? path : config.baseUrl + path.replace(/^\/+/, "")),
+    assets: {},
   };
 }
 
@@ -185,6 +196,25 @@ function pageFiles(dir: string): string[] {
     if (entry.isFile() && isPageFile(path) && !path.split("/").some((part) => part.startsWith("_") || part.startsWith("."))) found.push(path);
   }
   return found.sort();
+}
+
+/** `name.ext` → `name.<8 hex of its content's SHA-256>.ext`, so a file can be cached forever. */
+function hashedName(name: string, content: string): string {
+  const hash = createHash("sha256").update(content).digest("hex").slice(0, 8);
+  return name.replace(/(\.[^.]+)$/, `.${hash}$1`);
+}
+
+/** Every page but those with `noindex`, with its last-updated date when known. */
+function sitemap(pages: Page[], site: Site): string {
+  const urls = pages
+    .filter((page) => page.data.noindex !== true)
+    .map((page) => `<url><loc>${escapeHtml(site.config.url + site.href(page.route))}</loc>${page.updated ? `<lastmod>${page.updated}</lastmod>` : ""}</url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+}
+
+/** Writes `name` at the top of the output unless the static folder already put one there. */
+function writeUnlessGiven(outDir: string, name: string, content: () => string): void {
+  if (!existsSync(join(outDir, name))) write(join(outDir, name), content());
 }
 
 function text(value: unknown): string {

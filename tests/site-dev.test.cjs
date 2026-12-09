@@ -24,9 +24,12 @@ test("dev: serves pages with the reload script and reloads them on change", { ti
     assert.strictEqual(home.status, 200);
     assert.match(html, /First\./);
     assert.match(html, /new EventSource\("\/__markengine\/events"\)/);
-    assert.strictEqual((await fetch(`${server.url}assets/markengine.css`)).headers.get("content-type"), "text/css; charset=utf-8");
+    const css = html.match(/href="\/(assets\/markengine\.[0-9a-f]{8}\.css)"/)[1];
+    assert.strictEqual((await fetch(`${server.url}${css}`)).headers.get("content-type"), "text/css; charset=utf-8");
     assert.strictEqual((await fetch(`${server.url}guide`, { redirect: "manual" })).headers.get("location"), "/guide/");
-    assert.strictEqual((await fetch(`${server.url}missing/`)).status, 404);
+    const missing = await fetch(`${server.url}missing/`);
+    assert.strictEqual(missing.status, 404);
+    assert.match(await missing.text(), /Page not found/);
     assert.strictEqual((await fetch(`${server.url}..%2f..%2fetc/passwd`)).status, 403);
 
     const events = await fetch(`${server.url.replace(/\/$/, "")}/__markengine/events`);

@@ -31,13 +31,25 @@ ${site.templates.footer(page, site)}
   head: (page, site) => {
     const title = page.route === "/" || page.title === site.config.title ? site.config.title : `${page.title} | ${site.config.title}`;
     const description = page.description || site.config.description;
+    const { url } = site.config;
+    const absolute = (path: string) => (url && path.startsWith("/") ? url + path : path);
+    const image = typeof page.data.image === "string" ? absolute(site.href(page.data.image)) : "";
     const lines = [
       `<meta charset="utf-8">`,
       `<meta name="viewport" content="width=device-width, initial-scale=1">`,
       `<title>${esc(title)}</title>`,
       description ? `<meta name="description" content="${esc(description)}">` : "",
-      `<link rel="stylesheet" href="${esc(site.href("assets/markengine.css"))}">`,
-      `<script src="${esc(site.href("assets/markengine.js"))}" defer></script>`,
+      url && page.file ? `<link rel="canonical" href="${esc(url + site.href(page.route))}">` : "",
+      url && page.file ? `<meta property="og:url" content="${esc(url + site.href(page.route))}">` : "",
+      `<meta property="og:type" content="website">`,
+      `<meta property="og:title" content="${esc(page.title)}">`,
+      description ? `<meta property="og:description" content="${esc(description)}">` : "",
+      image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitter:card" content="summary_large_image">` : "",
+      page.data.noindex === true ? `<meta name="robots" content="noindex">` : "",
+      // Applies the reader's chosen theme before the first paint.
+      `<script>try{const t=localStorage.getItem("me-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>`,
+      `<link rel="stylesheet" href="${esc(site.href(site.assets["markengine.css"] ?? "assets/markengine.css"))}">`,
+      `<script src="${esc(site.href(site.assets["markengine.js"] ?? "assets/markengine.js"))}" defer></script>`,
       ...stringList(page.data.css).map((href) => `<link rel="stylesheet" href="${esc(site.href(href))}">`),
     ];
     return lines.filter(Boolean).join("\n");
@@ -46,9 +58,10 @@ ${site.templates.footer(page, site)}
     `<header class="me-header">${site.order.length > 1 ? `<label for="me-menu" class="me-menu-button">Menu</label>` : ""}` +
     `<a class="me-brand" href="${esc(site.href(""))}">${esc(site.config.title)}</a>` +
     (site.config.search
-      ? `<div class="me-search" role="search" data-index="${esc(site.href("assets/search-index.json"))}" data-empty="No results" hidden>` +
-        `<input type="search" placeholder="Search" aria-label="Search the site" autocomplete="off"><ul></ul></div>`
+      ? `<div class="me-search" role="search" data-index="${esc(site.href(site.assets["search-index.json"] ?? "assets/search-index.json"))}" data-empty="No results" hidden>` +
+        `<input type="search" placeholder="Search" aria-label="Search the site" autocomplete="off"><ul aria-label="Search results"></ul></div>`
       : "") +
+    `<button type="button" class="me-theme" hidden>Theme</button>` +
     `</header>`,
   footer: () => "",
   sidebar: (page, site) => {
@@ -88,6 +101,21 @@ ${site.templates.footer(page, site)}
     return links ? `<nav class="me-pager" aria-label="Previous and next pages">${links}</nav>\n` : "";
   },
 };
+
+/** The page written to `404.html`; its links are absolute, so it works at any depth. */
+export function notFoundPage(): Page {
+  return {
+    file: "",
+    route: "/404.html",
+    title: "Page not found",
+    description: "",
+    html: `<article class="markdown-body"><h1>Page not found</h1>\n<p>Nothing lives at this address. Try the search, or the pages in the menu.</p></article>`,
+    headings: [],
+    data: { noindex: true },
+    label: "Page not found",
+    position: Infinity,
+  };
+}
 
 /** The route of a tag's page. */
 export function tagRoute(tag: string): string {

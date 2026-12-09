@@ -4,7 +4,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert");
-const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } = require("node:fs");
+const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 const { loadMarkengine } = require("./support/loadMarkengine.cjs");
@@ -52,13 +52,13 @@ test("build: pages, titles, drafts, assets and a bad page that does not stop the
   assert.match(intro, /<title>Intro &lt;1&gt; \| Docs<\/title>/);
   assert.match(intro, /<meta name="description" content="First steps">/);
   assert.match(intro, /<h1 class="me-title">Intro &lt;1&gt;<\/h1>/);
-  assert.match(intro, /href="\/sub\/assets\/markengine.css"/);
+  assert.match(intro, /href="\/sub\/assets\/markengine\.[0-9a-f]{8}\.css"/);
   const home = readFileSync(join(root, "build/index.html"), "utf8");
   assert.match(home, /<title>Docs<\/title>/);
   assert.ok(!home.includes("me-title"));
   assert.ok(existsSync(join(root, "build/logo.txt")));
   assert.ok(!existsSync(join(root, "build/guide/draft/index.html")));
-  assert.match(readFileSync(join(root, "build/assets/markengine.css"), "utf8"), /me-header/);
+  assert.match(readFileSync(join(root, "build/assets", readdirSync(join(root, "build/assets")).find((file) => file.endsWith(".css"))), "utf8"), /me-header/);
   assert.deepStrictEqual(result.diagnostics.map((d) => [d.file, d.severity]), [["guide/bad.md", "error"]]);
 });
 

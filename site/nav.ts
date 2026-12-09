@@ -37,7 +37,7 @@ export function buildSidebar(pages: Page[], categories: Map<string, Category>): 
 }
 
 function sortItems(items: NavItem[]): void {
-  items.sort((a, b) => a.position - b.position || a.label.localeCompare(b.label));
+  items.sort((a, b) => a.position - b.position || a.label.localeCompare(b.label, undefined, { numeric: true }));
   for (const item of items) if (item.children) sortItems(item.children);
 }
 

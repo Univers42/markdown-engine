@@ -75,6 +75,8 @@ export interface Site {
   templates: Templates;
   /** The URL of a file in the output folder, under the base URL. */
   href(path: string): string;
+  /** The output path of each generated asset, its content hash in the name: `markengine.css` → `assets/markengine.1a2b3c4d.css`. */
+  assets: Record<string, string>;
 }
 
 export type Template = (page: Page, site: Site) => string;

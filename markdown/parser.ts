@@ -47,6 +47,7 @@ import {
 import { coerceMarkdownInput } from "./input";
 import { restAsSourceText, stampLines } from "./parserBlockContext";
 import { enterNesting, leaveNesting } from "./nestingDepth";
+import { placeParseWarnings, warnNestingCapped, warnParse } from "./parseWarnings";
 import { nestHtmlBlocks } from "./htmlSubset/nest";
 import {
   MAX_SUBSET_INPUT_BYTES,
@@ -77,6 +78,7 @@ export function parse(input: string, options?: RichParseOptions): BlockNode[] {
 function parseBlocksOfSource(markdown: string, positions: boolean): BlockNode[] {
   const allLines = markdown.split("\n");
   const frontMatter = parseFrontMatter(allLines);
+  if (!frontMatter) warnUnclosedFrontMatter(allLines);
   const consumed = frontMatter?.consumed ?? 0;
   const body = frontMatter ? allLines.slice(consumed) : allLines;
   const { lines, definitions, lineMap } = collectRefDefinitions(
@@ -116,6 +118,18 @@ function parseFrontMatter(
     }
   }
   return null;
+}
+
+function warnUnclosedFrontMatter(lines: string[]): void {
+  const fence = lines[0]?.trim();
+  if (fence !== "---" && fence !== "+++") return;
+  if (!lines.some((line, index) => index > 0 && line.trim() !== "")) return;
+  warnParse(
+    "unclosed-front-matter",
+    `The document opens with ${fence} but no later line closes it, so it has no front matter.`,
+    1,
+    `Close the front matter with a line of ${fence}.`,
+  );
 }
 
 function tryParseHeading(ctx: ParseContext, trimmed: string): BlockNode | null {
@@ -279,12 +293,14 @@ function parseBlockStep(ctx: ParseContext, indent: number): BlockNode | null {
   // instead of looping forever on it.
   if (ctx.pos === before) advance(ctx);
   if (node && ctx.lineMap) stampLines(ctx, node, before, ctx.pos);
+  placeParseWarnings(ctx.lineMap?.[before]);
   return node;
 }
 
 function parseBlocks(ctx: ParseContext, indent: number): BlockNode[] {
   if (!enterNesting()) {
     const start = ctx.pos;
+    warnNestingCapped(ctx.lineMap?.[start]);
     const rest = restAsSourceText(ctx);
     if (rest.length > 0) stampLines(ctx, rest[0], start, ctx.pos);
     return rest;

@@ -67,7 +67,14 @@ test("parse + every renderer never throw on 400 fuzzed documents", () => {
   }
 });
 
-test("parseDocument never throws and reports nothing on 400 fuzzed documents with hostile bytes", () => {
+const KNOWN_WARNINGS = new Set([
+  "unclosed-fence", "unclosed-math", "unclosed-container", "unclosed-front-matter",
+  "undefined-reference", "nesting-capped", "input-too-large",
+  "duplicate-heading-id", "undefined-footnote", "unused-footnote", "table-row-width",
+  "dropped-attribute", "empty-link", "unsafe-url",
+]);
+
+test("parseDocument never throws and reports only known warnings on 400 fuzzed documents with hostile bytes", () => {
   const random = createRandom(0xd0c5afe);
   const HOSTILE = ["\r\n", "\r", "\0", "\uFEFF", "\u2028", "\uD800", "\t", "$$", "$$x$$ y"];
   for (let sample = 0; sample < 400; sample++) {
@@ -84,7 +91,12 @@ test("parseDocument never throws and reports nothing on 400 fuzzed documents wit
       result = E.parseDocument(input, { htmlSubset: sample % 2 === 0 });
     }, `parseDocument threw on sample ${sample}: ${JSON.stringify(source)}`);
     assert.ok(Array.isArray(result.blocks));
-    assert.deepStrictEqual(result.diagnostics, [], `sample ${sample}: ${JSON.stringify(source)}`);
+    for (const diagnostic of result.diagnostics) {
+      const where = `sample ${sample}: ${JSON.stringify(diagnostic)} in ${JSON.stringify(source)}`;
+      assert.ok(KNOWN_WARNINGS.has(diagnostic.code), where);
+      assert.strictEqual(diagnostic.severity, "warning", where);
+      if ("line" in diagnostic) assert.ok(Number.isInteger(diagnostic.line) && diagnostic.line >= 1, where);
+    }
     assert.doesNotThrow(() => E.renderHtml(result.blocks), `renderHtml sample ${sample}`);
   }
 });

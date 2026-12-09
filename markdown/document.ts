@@ -8,6 +8,8 @@ import type { BlockNode } from "./ast";
 import { internalError, type Diagnostic } from "./diagnostics";
 import { MAX_SUBSET_INPUT_BYTES, exceedsUtf8Bytes } from "./htmlSubset/session";
 import { normalizeMarkdownInput } from "./input";
+import { lintBlocks } from "./lint";
+import { collectParseWarnings } from "./parseWarnings";
 import { parse, type RichParseOptions } from "./parser";
 
 export interface ParsedDocument {
@@ -24,7 +26,10 @@ export function parseDocument(input: unknown, options?: RichParseOptions): Parse
   }
   const diagnostics: Diagnostic[] = [];
   try {
-    return { blocks: parse(source, withinSubsetLimit(source, options, diagnostics)), diagnostics };
+    const parseOptions = { ...withinSubsetLimit(source, options, diagnostics), positions: true };
+    const { result: blocks, warnings } = collectParseWarnings(() => parse(source, parseOptions));
+    diagnostics.push(...warnings, ...lintBlocks(blocks));
+    return { blocks, diagnostics: diagnostics.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
   } catch (cause) {
     diagnostics.push(internalError(cause));
     return { blocks: sourceAsText(source), diagnostics };

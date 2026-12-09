@@ -14,6 +14,7 @@ import { matchContainerOpen } from "./blockKind";
 import { parseContainerAttributes } from "./containerAttributes";
 import { closesFence, fenceRunAt, type FenceRun } from "./fence";
 import { advance, subContext, type ParseContext } from "./parserBlockContext";
+import { warnParse } from "./parseWarnings";
 
 type ParseBlocksFn = (ctx: ParseContext, indent: number) => BlockNode[];
 
@@ -59,12 +60,19 @@ function closesContainer(scan: ContainerScan, trimmed: string, ctx: ParseContext
 /** The lines between the opener and its closer; the closer is consumed. O(L). */
 function containerBody(ctx: ParseContext): string[] {
   const scan: ContainerScan = { depth: 1, fence: null, unclosed: new Map() };
+  const openedAt = ctx.pos - 1;
   const inner: string[] = [];
   while (ctx.pos < ctx.lines.length) {
     const line = advance(ctx);
-    if (closesContainer(scan, line.trimStart(), ctx)) break;
+    if (closesContainer(scan, line.trimStart(), ctx)) return inner;
     inner.push(line);
   }
+  warnParse(
+    "unclosed-container",
+    "This ::: container is never closed, so it runs to the end of its section.",
+    ctx.lineMap?.[openedAt],
+    "Close it with a line of :::.",
+  );
   return inner;
 }
 

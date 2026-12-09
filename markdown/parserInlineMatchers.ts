@@ -33,6 +33,7 @@ import { hostnameFromUrl } from "./urlSugar";
 import { normalizeInlineLinkHref } from "../inlineLinks";
 import { normalizeInlineColorToken } from "../inlineColorTokens";
 import { countSteps, countedIndexOf, indexOfSpan } from "./scanSteps";
+import { parseWarningsActive, warnParse } from "./parseWarnings";
 
 // CommonMark: every ASCII punctuation character is backslash-escapable.
 const ESCAPABLE_PUNCTUATION = /[!-/:-@[-`{-~]/;
@@ -418,12 +419,28 @@ function lookupRefDefinition(label: string): InlineRefDefinition | null {
   return activeRefDefinitions.get(normalizeRefLabel(label)) ?? null;
 }
 
+// Without definitions the matchers still run under parseDocument, so that a
+// reference to nothing is reported.
+function refLookupWanted(): boolean {
+  return activeRefDefinitions !== null || parseWarningsActive();
+}
+
+function warnUndefinedReference(label: string): null {
+  warnParse(
+    "undefined-reference",
+    `The link reference "${label.trim()}" has no definition, so it is shown as plain text.`,
+    undefined,
+    `Define it on its own line: [${label.trim()}]: https://example.com`,
+  );
+  return null;
+}
+
 function matchReferenceLink(
   text: string,
   pos: number,
   parseInline: InlineParser,
 ): InlineMatchResult | null {
-  if (text[pos] !== "[" || !activeRefDefinitions) return null;
+  if (text[pos] !== "[" || !refLookupWanted()) return null;
   const labelClose = findClosingBracket(text, pos);
   if (labelClose === -1) return null;
   if (text[labelClose + 1] === "(") return null; // inline `[text](url)` wins
@@ -431,7 +448,8 @@ function matchReferenceLink(
   const textPart = text.slice(pos + 1, labelClose);
   let refLabel = textPart;
   let end = labelClose + 1;
-  if (text[labelClose + 1] === "[") {
+  const explicitForm = text[labelClose + 1] === "[";
+  if (explicitForm) {
     const refClose = nextIndexOf(text, "]", labelClose + 2);
     if (refClose === -1) return null;
     countSteps(refClose - labelClose - 2);
@@ -440,7 +458,7 @@ function matchReferenceLink(
     end = refClose + 1;
   }
   const definition = lookupRefDefinition(refLabel);
-  if (!definition) return null;
+  if (!definition) return explicitForm ? warnUndefinedReference(refLabel) : null;
   return {
     start: pos,
     end,
@@ -457,7 +475,7 @@ function matchReferenceImage(
   text: string,
   pos: number,
 ): InlineMatchResult | null {
-  if (text[pos] !== "!" || text[pos + 1] !== "[" || !activeRefDefinitions) return null;
+  if (text[pos] !== "!" || text[pos + 1] !== "[" || !refLookupWanted()) return null;
   const altClose = findClosingBracket(text, pos + 1);
   if (altClose === -1) return null;
   if (text[altClose + 1] === "(") return null; // inline `![alt](src)` wins
@@ -465,7 +483,8 @@ function matchReferenceImage(
   const alt = text.slice(pos + 2, altClose);
   let refLabel = alt;
   let end = altClose + 1;
-  if (text[altClose + 1] === "[") {
+  const explicitForm = text[altClose + 1] === "[";
+  if (explicitForm) {
     const refClose = nextIndexOf(text, "]", altClose + 2);
     if (refClose === -1) return null;
     countSteps(refClose - altClose - 2);
@@ -474,7 +493,7 @@ function matchReferenceImage(
     end = refClose + 1;
   }
   const definition = lookupRefDefinition(refLabel);
-  if (!definition) return null;
+  if (!definition) return explicitForm ? warnUndefinedReference(refLabel) : null;
   return {
     start: pos,
     end,

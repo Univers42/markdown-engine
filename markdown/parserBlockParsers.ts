@@ -20,6 +20,7 @@ import { advance, stampLines } from './parserBlockContext';
 import { closesFence } from './fence';
 import { isTableDelimiterRow } from './blockLineMatchers';
 import { isHtmlSubsetActive } from './htmlSubset/session';
+import { warnParse } from './parseWarnings';
 
 export function isThematicBreak(line: string): boolean {
   // Single charCode pass (this runs on every block line): 3+ of one marker
@@ -53,14 +54,25 @@ export function parseFencedCode(ctx: ParseContext): BlockNode {
   const info = openLine.slice(fenceLength).trim();
   const lang = info.split(/\s/)[0] || '';
   const meta = info.slice(lang.length).trim() || undefined;
+  const openedAt = ctx.pos - 1;
   const lines: string[] = [];
+  let closed = false;
   while (ctx.pos < ctx.lines.length) {
     const line = ctx.lines[ctx.pos].trimStart();
     if (closesFence(line, { char: fenceChar, length: fenceLength })) {
       advance(ctx);
+      closed = true;
       break;
     }
     lines.push(advance(ctx));
+  }
+  if (!closed) {
+    warnParse(
+      'unclosed-fence',
+      'This code fence is never closed, so the code block runs to the end of its section.',
+      ctx.lineMap?.[openedAt],
+      `Close it with a line of ${fenceChar.repeat(fenceLength)}.`,
+    );
   }
 
   const value = lines.join('\n');
@@ -88,20 +100,26 @@ export function parseMathBlock(ctx: ParseContext): BlockNode | null {
     advance(ctx);
     return { type: 'math_block', value: opener.slice(0, closeAt).trim() };
   }
+  const openedAt = ctx.pos;
   advance(ctx);
   const lines: string[] = opener.trim() === '' ? [] : [opener.trim()];
-  while (ctx.pos < ctx.lines.length) {
+  let closed = false;
+  while (ctx.pos < ctx.lines.length && !closed) {
     const line = ctx.lines[ctx.pos].trim();
-    if (line === '$$') {
-      advance(ctx);
-      break;
-    }
-    if (line.endsWith('$$')) {
-      advance(ctx);
+    advance(ctx);
+    if (line === '$$') closed = true;
+    else if (line.endsWith('$$')) {
       lines.push(line.slice(0, -2).trimEnd());
-      break;
-    }
-    lines.push(advance(ctx));
+      closed = true;
+    } else lines.push(ctx.lines[ctx.pos - 1]);
+  }
+  if (!closed) {
+    warnParse(
+      'unclosed-math',
+      'This $$ math block is never closed, so it runs to the end of its section.',
+      ctx.lineMap?.[openedAt],
+      'Close it with a line of $$.',
+    );
   }
   return { type: 'math_block', value: lines.join('\n') };
 }

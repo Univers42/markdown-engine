@@ -20,6 +20,7 @@ import type { HtmlTagToken } from './htmlSubset/tokenizer';
 import { htmlDepthBase, isHtmlSubsetActive, setHtmlDepthBase } from './htmlSubset/session';
 import { inlineHtmlTree, unwrapAnchors, type HtmlTreeBuilder } from './htmlSubset/tree';
 import { enterNesting, leaveNesting } from './nestingDepth';
+import { warnNestingCapped } from './parseWarnings';
 import { enterScan, leaveScan } from './inlineScanMemo';
 import { countSteps } from './scanSteps';
 
@@ -86,7 +87,10 @@ function createInlineParser(withHtml: boolean): InlineParser {
 
 function parseInMode(text: string, mode: InlineMode): InlineNode[] {
   if (!text) return [];
-  if (!enterNesting()) return [{ type: 'text', value: text }];
+  if (!enterNesting()) {
+    warnNestingCapped(undefined);
+    return [{ type: 'text', value: text }];
+  }
   const outerScan = enterScan(text);
   try {
     return scanText(text, mode);

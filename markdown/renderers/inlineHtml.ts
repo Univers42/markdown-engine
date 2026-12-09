@@ -39,6 +39,9 @@ export interface InlineHtmlOptions {
   // The block renderer's override hook: its HTML for the node, or undefined
   // for the default. Absent, a node costs one comparison.
   override?: (node: InlineNode, renderDefault: () => string, renderChildren: () => string) => string | undefined;
+  // The block renderer's styling hook, asked for links, images and code:
+  // `cls` and `attrs` are escaped and space-prefixed, ready to write.
+  styleOf?: (node: InlineNode, reserved: readonly string[]) => { cls: string; attrs: string };
 }
 
 export interface ResolvedVariable {
@@ -86,6 +89,10 @@ export function inlineNodesToPlainText(nodes: InlineNode[]): string {
     .join("");
 }
 
+const LINK_RESERVED: readonly string[] = ["href", "title", "target", "rel", "data-link-mention"];
+const IMAGE_RESERVED: readonly string[] = ["src", "alt", "title"];
+const CODE_RESERVED: readonly string[] = ["style", "data-inline-type"];
+
 function renderLink(node: Extract<InlineNode, { type: "link" }>, options: ResolvedInlineHtmlOptions): string {
   // Raw-source reveal: emit the editable `[text](url)` markdown (node.href is the
   // source-truth href, so an empty `[label]()` round-trips instead of becoming `#`).
@@ -98,13 +105,15 @@ function renderLink(node: Extract<InlineNode, { type: "link" }>, options: Resolv
   // A chip promises "this is that site". With credentials in the URL or a non-http scheme
   // it cannot keep that promise (`https://google.com@evil.example/`), so it is not a link.
   if (isMention && mentionHost(href) === "") return renderChildren(node.children, options);
-  const classes = [options.editorChrome ? "editor-link" : "", isMention ? "editor-link-mention" : ""].filter(Boolean).join(" ");
+  const style = options.styleOf?.(node, LINK_RESERVED);
+  const classes = [options.editorChrome ? "editor-link" : "", isMention ? "editor-link-mention" : "", style?.cls.slice(1) ?? ""].filter(Boolean).join(" ");
   const attrs = [
     `href="${esc(href || "#")}"`,
     linkTitleAttr(node.title, href, options),
     classes ? `class="${classes}"` : "",
     isMention ? 'data-link-mention="true"' : "",
     options.externalLinks && isExternalUrl(href) ? 'target="_blank" rel="noopener noreferrer"' : "",
+    style?.attrs.slice(1) ?? "",
   ].filter(Boolean).join(" ");
   const suffix = options.editorChrome ? "\u200B" : "";
   const favicon = isMention ? renderMentionFavicon(href) : "";
@@ -155,10 +164,18 @@ function sanitizeInlineImageSrc(value: string): string {
   return sanitizeUrl(trimmed);
 }
 
-function renderImage(node: Extract<InlineNode, { type: "image" }>): string {
+function renderImage(node: Extract<InlineNode, { type: "image" }>, options: ResolvedInlineHtmlOptions): string {
   const src = sanitizeInlineImageSrc(node.src);
   const title = node.title ? ` title="${esc(node.title)}"` : "";
-  return src ? `<img src="${esc(src)}" alt="${esc(node.alt)}"${title} />` : "";
+  if (!src) return "";
+  const style = options.styleOf?.(node, IMAGE_RESERVED);
+  const extra = style ? `${style.cls ? ` class="${style.cls.slice(1)}"` : ""}${style.attrs}` : "";
+  return `<img src="${esc(src)}" alt="${esc(node.alt)}"${title}${extra} />`;
+}
+
+function renderCode(node: Extract<InlineNode, { type: "code" }>, options: ResolvedInlineHtmlOptions): string {
+  const style = options.styleOf?.(node, CODE_RESERVED);
+  return `<code class="inline-code${style?.cls ?? ""}" data-inline-type="code" style="${getInlineCodeCss()}"${style?.attrs ?? ""}>${esc(node.value)}</code>`;
 }
 
 function renderInlineMath(node: Extract<InlineNode, { type: "math_inline" }>, options: ResolvedInlineHtmlOptions): string {
@@ -201,13 +218,13 @@ function renderInlineNodeByDefault(node: InlineNode, options: ResolvedInlineHtml
     case "code_rich":
       return renderCodeRich(node, options);
     case "code":
-      return `<code class="inline-code" data-inline-type="code" style="${getInlineCodeCss()}">${esc(node.value)}</code>`;
+      return renderCode(node, options);
     case "link":
       return renderLink(node, options);
     case "internal_link":
       return renderInternalLink(node, options);
     case "image":
-      return renderImage(node);
+      return renderImage(node, options);
     case "highlight":
       return `<mark>${renderChildren(node.children, options)}</mark>`;
     case "subscript":

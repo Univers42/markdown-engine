@@ -25,6 +25,15 @@ import {
   type RenderParts,
   type RenderableNode,
 } from "./renderContext";
+import {
+  NO_STYLE,
+  classAttr,
+  createNodeStyling,
+  styleOf,
+  type NodeStyle,
+  type NodeStyling,
+  type NodeStylingOptions,
+} from "./nodeStyling";
 import { parseHtmlFragment } from "../htmlSubset/nest";
 import { renderInlineNodesToHtml, type InlineHtmlOptions } from "./inlineHtml";
 import { renderHtmlElementToHtml } from "./htmlSubset";
@@ -40,7 +49,9 @@ import { kindClassName } from "../blockKind";
 
 export type BlockTransform = (blocks: BlockNode[]) => BlockNode[];
 
-export interface HtmlRenderOptions extends RenderOverrideOptions {
+export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOptions {
+  /** `false` leaves out the editor's `data-block-state` and `data-mode` attributes. Default true. */
+  blockState?: boolean;
   /** Rewrites of the tree, applied in order before rendering. */
   transform?: BlockTransform[];
   wrapperClass?: string;
@@ -55,13 +66,16 @@ export interface HtmlRenderOptions extends RenderOverrideOptions {
 type ResolvedHtmlRenderOptions = Required<
   Pick<
     HtmlRenderOptions,
-    "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode"
+    "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode" | "blockState"
   >
 > &
   Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode"> & {
     /** Present only when the caller gave overrides. */
     hooks?: RenderHooks;
     inlineOverride?: InlineHtmlOptions["override"];
+    /** Present only when the caller gave `classes` or `attributes`. */
+    styling?: NodeStyling;
+    inlineStyle?: InlineHtmlOptions["styleOf"];
   };
 
 const defaults: ResolvedHtmlRenderOptions = {
@@ -70,20 +84,48 @@ const defaults: ResolvedHtmlRenderOptions = {
   classPrefix: "md",
   sanitizeHtml: false,
   mode: "reading",
+  blockState: true,
 };
+
+function resolveOptions(opts: HtmlRenderOptions | undefined, diagnostics: Diagnostic[] | null): ResolvedHtmlRenderOptions {
+  const o: ResolvedHtmlRenderOptions = { ...defaults, ...opts };
+  if (o.blockState !== false) o.blockState = true;
+  const styling = createNodeStyling(opts, diagnostics);
+  if (styling) {
+    o.styling = styling;
+    o.inlineStyle = (node, reserved) => styleOf(styling, node, reserved);
+  }
+  return o;
+}
+
+function stateAttr(o: ResolvedHtmlRenderOptions, modeState: MarkdownModeState): string {
+  return o.blockState ? ` data-block-state="${modeState.getBlockState()}"` : "";
+}
+
+const NO_RESERVED: readonly string[] = [];
+
+function blockStyle(o: ResolvedHtmlRenderOptions, node: RenderableNode, reserved = NO_RESERVED): NodeStyle {
+  return o.styling === undefined ? NO_STYLE : styleOf(o.styling, node, reserved);
+}
+
+/** The caller's class and attributes for an element with no class of its own. */
+function styleAttrs(style: NodeStyle): string {
+  return style === NO_STYLE ? "" : `${classAttr(style)}${style.attrs}`;
+}
 
 export function renderHtml(
   blocks: BlockNode[],
   opts?: HtmlRenderOptions,
 ): string {
   if (hasRenderOverrides(opts) || opts?.transform != null) return renderHtmlGuarded(blocks, opts, null).html;
-  const o: ResolvedHtmlRenderOptions = { ...defaults, ...opts };
+  const o = resolveOptions(opts, null);
   return wrapArticle(renderTopLevelBlocks(blocks, o), o);
 }
 
 function wrapArticle(inner: string, o: ResolvedHtmlRenderOptions): string {
   if (!o.wrapperClass) return inner;
-  return `<article class="${esc(o.wrapperClass)}" data-mode="${resolveMarkdownMode(o.mode).name}">\n${inner}\n</article>`;
+  const mode = o.blockState ? ` data-mode="${resolveMarkdownMode(o.mode).name}"` : "";
+  return `<article class="${esc(o.wrapperClass)}"${mode}>\n${inner}\n</article>`;
 }
 
 /**
@@ -96,7 +138,7 @@ export function renderHtmlGuarded(
   opts: HtmlRenderOptions | undefined,
   diagnostics: Diagnostic[] | null,
 ): { html: string; blocks: BlockNode[] } {
-  const o: ResolvedHtmlRenderOptions = { ...defaults, ...opts };
+  const o = resolveOptions(opts, diagnostics);
   if (opts && hasRenderOverrides(opts)) installHooks(o, createRenderHooks(opts, diagnostics));
   const blocks = applyTransforms(asBlocks(input, diagnostics), opts?.transform, diagnostics);
   let html = "";
@@ -260,7 +302,7 @@ function overrideOf(
 
 /** What `ctx.children()` gives an override of a block or list item. */
 function renderChildrenOf(node: RenderableNode, o: ResolvedHtmlRenderOptions, modeState: MarkdownModeState): string {
-  const blockStateAttr = ` data-block-state="${modeState.getBlockState()}"`;
+  const blockStateAttr = stateAttr(o, modeState);
   switch (node.type) {
     case "paragraph":
     case "heading":
@@ -292,47 +334,51 @@ function renderChildrenOf(node: RenderableNode, o: ResolvedHtmlRenderOptions, mo
   }
 }
 
+const ID_RESERVED: readonly string[] = ["id"];
+
 function renderBlockByDefault(
   node: BlockNode,
   o: ResolvedHtmlRenderOptions,
   modeState: MarkdownModeState,
 ): string {
-  const blockStateAttr = ` data-block-state="${modeState.getBlockState()}"`;
+  const blockStateAttr = stateAttr(o, modeState);
+  const style = blockStyle(o, node, node.type === "heading" || node.type === "footnote_def" ? ID_RESERVED : NO_RESERVED);
+  const tagAttrs = `${styleAttrs(style)}${blockStateAttr}`;
   switch (node.type) {
     case "document":
       return renderChildBlocks(node.children, o, modeState);
 
     case "paragraph":
-      return `<p${blockStateAttr}>${renderInlines(node.children, o)}</p>`;
+      return `<p${tagAttrs}>${renderInlines(node.children, o)}</p>`;
 
     case "heading": {
       const tag = `h${node.level}`;
       const id = node.id ? ` id="${esc(node.id)}"` : "";
-      return `<${tag}${id}${blockStateAttr}>${renderInlines(node.children, o)}</${tag}>`;
+      return `<${tag}${id}${tagAttrs}>${renderInlines(node.children, o)}</${tag}>`;
     }
 
     case "blockquote":
-      return `<blockquote${blockStateAttr}>\n${renderChildBlocks(node.children, o, modeState)}\n</blockquote>`;
+      return `<blockquote${tagAttrs}>\n${renderChildBlocks(node.children, o, modeState)}\n</blockquote>`;
 
     case "code_block": {
       const langClass = node.lang ? ` class="language-${esc(node.lang)}"` : "";
       const metaAttr = node.meta ? ` data-meta="${esc(node.meta)}"` : "";
-      return `<pre${metaAttr}${blockStateAttr}><code${langClass}>${esc(node.value)}</code></pre>`;
+      return `<pre${metaAttr}${tagAttrs}><code${langClass}>${esc(node.value)}</code></pre>`;
     }
 
     case "unordered_list":
-      return `<ul${blockStateAttr}>\n${renderListItems(node.children, o, modeState, blockStateAttr)}\n</ul>`;
+      return `<ul${tagAttrs}>\n${renderListItems(node.children, o, modeState, blockStateAttr)}\n</ul>`;
 
     case "ordered_list": {
       const start = node.start === 1 ? "" : ` start="${node.start}"`;
-      return `<ol${start}${blockStateAttr}>\n${renderListItems(node.children, o, modeState, blockStateAttr)}\n</ol>`;
+      return `<ol${start}${tagAttrs}>\n${renderListItems(node.children, o, modeState, blockStateAttr)}\n</ol>`;
     }
 
     case "task_list":
-      return `<ul class="${o.classPrefix}-task-list"${blockStateAttr}>\n${renderTaskListItems(node.children, o, modeState, blockStateAttr)}\n</ul>`;
+      return `<ul class="${o.classPrefix}-task-list${style.cls}"${style.attrs}${blockStateAttr}>\n${renderTaskListItems(node.children, o, modeState, blockStateAttr)}\n</ul>`;
 
     case "thematic_break":
-      return `<hr${blockStateAttr} />`;
+      return `<hr${tagAttrs} />`;
 
     case "table":
       return renderTable(node, o, modeState);
@@ -343,11 +389,11 @@ function renderBlockByDefault(
         ? `<div class="${o.classPrefix}-callout-title">${renderInlines(node.title, o)}</div>\n`
         : "";
       const body = renderChildBlocks(node.children, o, modeState);
-      return `<div class="${cls}"${blockStateAttr}>\n${title}${body}\n</div>`;
+      return `<div class="${cls}${style.cls}"${style.attrs}${blockStateAttr}>\n${title}${body}\n</div>`;
     }
 
     case "math_block":
-      return `<div class="${o.classPrefix}-math-block"${blockStateAttr}>${esc(node.value)}</div>`;
+      return `<div class="${o.classPrefix}-math-block${style.cls}"${style.attrs}${blockStateAttr}>${esc(node.value)}</div>`;
 
     case "html_block":
       return o.sanitizeHtml ? `<!-- sanitized html block -->` : renderChildBlocks(parseHtmlFragment(node.value), o, modeState);
@@ -358,22 +404,22 @@ function renderBlockByDefault(
 
     case "footnote_def": {
       const body = renderChildBlocks(node.children, o, modeState);
-      return `<div id="fn-${esc(node.label)}" class="${o.classPrefix}-footnote"${blockStateAttr}>\n<sup>${esc(node.label)}</sup>\n${body}\n</div>`;
+      return `<div id="fn-${esc(node.label)}" class="${o.classPrefix}-footnote${style.cls}"${style.attrs}${blockStateAttr}>\n<sup>${esc(node.label)}</sup>\n${body}\n</div>`;
     }
 
     case "definition_list":
-      return `<dl${blockStateAttr}>\n${renderDefinitionItems(node.items, o)}\n</dl>`;
+      return `<dl${tagAttrs}>\n${renderDefinitionItems(node.items, o)}\n</dl>`;
 
     case "toggle": {
       const summary = renderInlines(node.summary, o);
-      return `<details${blockStateAttr}>\n<summary>${summary}</summary>\n${renderChildBlocks(node.children, o, modeState)}\n</details>`;
+      return `<details${tagAttrs}>\n<summary>${summary}</summary>\n${renderChildBlocks(node.children, o, modeState)}\n</details>`;
     }
 
     case "container": {
       const cls = esc(kindClassName(o.classPrefix, "container", node.kind));
       const params = node.params ? ` data-params="${esc(node.params)}"` : "";
       const body = renderChildBlocks(node.children, o, modeState);
-      return `<div class="${cls}"${params}${blockStateAttr}>\n${body}\n</div>`;
+      return `<div class="${cls}${style.cls}"${params}${style.attrs}${blockStateAttr}>\n${body}\n</div>`;
     }
 
     default:
@@ -403,7 +449,7 @@ function renderListItems(
   for (let index = 0; index < nodes.length; index++) {
     if (index > 0) html += "\n";
     const item = nodes[index];
-    const renderItem = (): string => `<li${blockStateAttr}>${renderChildBlocks(item.children, o, modeState)}</li>`;
+    const renderItem = (): string => `<li${styleAttrs(blockStyle(o, item))}${blockStateAttr}>${renderChildBlocks(item.children, o, modeState)}</li>`;
     html += overrideOf(item, o, modeState, renderItem) ?? renderItem();
   }
   return html;
@@ -421,7 +467,8 @@ function renderTaskListItems(
     const renderItem = (): string => {
       const checked = item.checked ? " checked disabled" : " disabled";
       const inner = renderTaskItemContent(item.children, o, modeState);
-      return `<li class="${o.classPrefix}-task-item"${blockStateAttr}><input type="checkbox"${checked} />${inner}</li>`;
+      const style = blockStyle(o, item);
+      return `<li class="${o.classPrefix}-task-item${style.cls}"${style.attrs}${blockStateAttr}><input type="checkbox"${checked} />${inner}</li>`;
     };
     if (index > 0) html += "\n";
     html += overrideOf(item, o, modeState, renderItem) ?? renderItem();
@@ -451,7 +498,7 @@ function renderTable(
   o: ResolvedHtmlRenderOptions,
   modeState: MarkdownModeState,
 ): string {
-  const blockStateAttr = ` data-block-state="${modeState.getBlockState()}"`;
+  const blockStateAttr = stateAttr(o, modeState);
   const alignStyle = (i: number): string => {
     const a = node.alignments[i];
     return a ? ` style="text-align:${a}"` : "";
@@ -475,7 +522,7 @@ function renderTable(
     bodyRows += "</tr>";
   }
 
-  return `<table${blockStateAttr}>\n<thead><tr>${headCells}</tr></thead>\n<tbody>\n${bodyRows}\n</tbody>\n</table>`;
+  return `<table${styleAttrs(blockStyle(o, node))}${blockStateAttr}>\n<thead><tr>${headCells}</tr></thead>\n<tbody>\n${bodyRows}\n</tbody>\n</table>`;
 }
 
 function renderInlines(
@@ -487,6 +534,7 @@ function renderInlines(
     editorChrome: false,
     externalLinks: o.externalLinks,
     override: o.inlineOverride,
+    styleOf: o.inlineStyle,
   });
 }
 

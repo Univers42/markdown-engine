@@ -7,7 +7,7 @@
 // end tag. It only ever drops or nests; it never creates a tag the input lacked
 // beyond tbody/tr parents.
 
-import { isInlineNode, type BlockNode, type HtmlElementShape, type InlineNode } from "../ast";
+import { isInlineNode, type BlockNode, type HtmlElementShape, type InlineNode, type SourceLines } from "../ast";
 import { HEADINGS, PHRASING_TAGS, VOID_TAGS, filterAttributes } from "./allowlist";
 import { MAX_HTML_DEPTH, htmlDepthBase, takeHtmlElements } from "./session";
 import type { HtmlTagToken } from "./tokenizer";
@@ -18,6 +18,7 @@ export type HtmlChild = InlineNode | BlockNode;
 interface OpenElement<C> {
   tag: string;
   children: C[];
+  element: HtmlElementShape<C>;
 }
 
 interface HtmlTreeKit<C extends HtmlChild> {
@@ -26,6 +27,8 @@ interface HtmlTreeKit<C extends HtmlChild> {
   // Called right before an element is added or closed, so a caller holding
   // text read before the tag can put it in first.
   readonly beforeChange?: () => void;
+  // Called when an open element is closed, explicitly, implicitly or by finish().
+  readonly closed?: (element: HtmlElementShape<C>) => void;
 }
 
 const HEADING_LIST = [...HEADINGS];
@@ -147,8 +150,9 @@ export class HtmlTreeBuilder<C extends HtmlChild> {
   private push(tag: string, attrs: Record<string, string>): void {
     this.kit.beforeChange?.();
     const children: C[] = [];
-    this.current().push(this.kit.wrap({ type: "html_element", tag, attrs, children }));
-    if (!VOID_TAGS.has(tag)) this.stack.push({ tag, children });
+    const element: HtmlElementShape<C> = { type: "html_element", tag, attrs, children };
+    this.current().push(this.kit.wrap(element));
+    if (!VOID_TAGS.has(tag)) this.stack.push({ tag, children, element });
   }
 
   private indexOfOpen(tags: readonly string[], scope: ReadonlySet<string>): number {
@@ -170,6 +174,7 @@ export class HtmlTreeBuilder<C extends HtmlChild> {
     while (this.stack.length > index) {
       const element = this.stack.pop();
       if (element?.tag === "a") unwrapAnchors(element.children);
+      if (element && this.kit.closed) this.kit.closed(element.element);
     }
   }
 
@@ -182,8 +187,25 @@ export function inlineHtmlTree(root: InlineNode[], beforeChange?: () => void): H
   return new HtmlTreeBuilder(root, { inline: true, wrap: (element) => element, beforeChange });
 }
 
-export function blockHtmlTree(root: HtmlChild[]): HtmlTreeBuilder<HtmlChild> {
-  return new HtmlTreeBuilder(root, { inline: false, wrap: (element) => element });
+// `lines`, when given, is read as each element opens and closes: the element
+// spans from the source lines current at its opening to those at its closing.
+export function blockHtmlTree(root: HtmlChild[], lines?: () => SourceLines | null): HtmlTreeBuilder<HtmlChild> {
+  if (!lines) return new HtmlTreeBuilder(root, { inline: false, wrap: (element) => element });
+  return new HtmlTreeBuilder(root, {
+    inline: false,
+    wrap: (element) => {
+      const at = lines();
+      if (at) {
+        element.line = at.line;
+        element.endLine = at.endLine;
+      }
+      return element;
+    },
+    closed: (element) => {
+      const at = lines();
+      if (at && element.line !== undefined) element.endLine = at.endLine;
+    },
+  });
 }
 
 function appendTextNode(children: HtmlChild[], value: string): void {

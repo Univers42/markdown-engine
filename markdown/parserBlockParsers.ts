@@ -16,7 +16,7 @@ import type {
 } from './ast';
 import { parseInline } from './parserInline';
 import type { ParseContext } from './parserBlockContext';
-import { advance } from './parserBlockContext';
+import { advance, stampLines } from './parserBlockContext';
 import { closesFence } from './fence';
 import { isTableDelimiterRow } from './blockLineMatchers';
 import { isHtmlSubsetActive } from './htmlSubset/session';
@@ -207,6 +207,7 @@ function parseAlignments(line: string): TableAlign[] {
 }
 
 export function parseTable(ctx: ParseContext): BlockNode {
+  const start = ctx.pos;
   const headerLine = advance(ctx);
   const sepLine = advance(ctx);
   const alignments = parseAlignments(sepLine);
@@ -215,6 +216,7 @@ export function parseTable(ctx: ParseContext): BlockNode {
     children: parseInline(cell),
   }));
   const head: TableRowNode = { type: 'table_row', cells: headCells };
+  stampLines(ctx, head, start, start + 1);
   const rows: TableRowNode[] = [];
   while (ctx.pos < ctx.lines.length) {
     const line = ctx.lines[ctx.pos].trim();
@@ -223,7 +225,9 @@ export function parseTable(ctx: ParseContext): BlockNode {
       type: 'table_cell' as const,
       children: parseInline(cell),
     }));
-    rows.push({ type: 'table_row', cells });
+    const row: TableRowNode = { type: 'table_row', cells };
+    stampLines(ctx, row, ctx.pos, ctx.pos + 1);
+    rows.push(row);
     advance(ctx);
   }
 

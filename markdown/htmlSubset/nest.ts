@@ -3,7 +3,7 @@
 // appended where the open tags put them. That is how markdown after a blank line
 // inside a <td> or <div> ends up inside it, as on GitHub.
 
-import { isBlockNode, type BlockNode } from "../ast";
+import { isBlockNode, type BlockNode, type SourceLines } from "../ast";
 import { SUBSET_TAGS } from "./allowlist";
 import { decodeHtmlEntities } from "./entities";
 import { htmlDepthBase, runInHtmlSubsetSession, setHtmlDepthBase } from "./session";
@@ -13,16 +13,28 @@ import { countSteps, countedIndexOf } from "../scanSteps";
 
 // Blocks are fed as they are parsed, so a block's own HTML (a paragraph's inline
 // tags, a quote's nested tree) is parsed knowing how deep it will sit.
-export function nestHtmlBlocks(hasMore: () => boolean, next: () => BlockNode | null): BlockNode[] {
-  const builder = blockHtmlTree([]);
+// With `positions`, an element spans the lines of the HTML block that opens it
+// to those of the block current when it closes.
+export function nestHtmlBlocks(
+  hasMore: () => boolean,
+  next: () => BlockNode | null,
+  positions = false,
+): BlockNode[] {
+  let current: SourceLines | null = null;
+  const builder = blockHtmlTree([], positions ? () => current : undefined);
   const outerBase = htmlDepthBase();
   try {
     while (hasMore()) {
       countSteps(1);
       setHtmlDepthBase(builder.depth());
       const block = next();
-      if (block?.type === "html_block") feedHtml(builder, block.value);
-      else if (block) builder.appendBlock(block);
+      if (block?.type === "html_block") {
+        current = block;
+        feedHtml(builder, block.value);
+      } else if (block) {
+        builder.appendBlock(block);
+        current = block;
+      }
     }
   } finally {
     setHtmlDepthBase(outerBase);

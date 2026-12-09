@@ -13,7 +13,7 @@ import type { BlockNode } from "./ast";
 import { matchContainerOpen } from "./blockKind";
 import { parseContainerAttributes } from "./containerAttributes";
 import { closesFence, fenceRunAt, type FenceRun } from "./fence";
-import { advance, type ParseContext } from "./parserBlockContext";
+import { advance, subContext, type ParseContext } from "./parserBlockContext";
 
 type ParseBlocksFn = (ctx: ParseContext, indent: number) => BlockNode[];
 
@@ -73,7 +73,8 @@ export function parseContainer(ctx: ParseContext, parseFn: ParseBlocksFn): Block
   const kind = open?.kind.toLowerCase() ?? "div";
   const params = open?.params.trim() || undefined;
   const attributes = parseContainerAttributes(params);
-  const innerCtx: ParseContext = { lines: containerBody(ctx), pos: 0 };
+  const bodyStart = ctx.pos;
+  const innerCtx = subContext(ctx, containerBody(ctx), bodyStart);
   const children = parseFn(innerCtx, 0);
   return attributes ? { type: "container", kind, params, attributes, children } : { type: "container", kind, params, children };
 }

@@ -14,6 +14,7 @@
 import type { BlockNode, ListItemNode, TaskItemNode } from "./ast";
 import type { ParseContext } from "./parserBlockHelpers";
 import { advance } from "./parserBlockHelpers";
+import { stampLines, subContext } from "./parserBlockContext";
 import type { ParseBlocksFn } from "./parserBlockQuote";
 
 function splitIndent(line: string): { indent: number; trimmed: string } {
@@ -66,23 +67,32 @@ function collectContinuation(
   }
 }
 
+// `start` is the item's marker line in `ctx`; its continuation lines follow it.
 function listItemFromContent(
+  ctx: ParseContext,
+  start: number,
   parseBlocks: ParseBlocksFn,
   content: string,
   contLines: string[],
 ): ListItemNode {
-  const innerCtx: ParseContext = { lines: [content, ...contLines], pos: 0 };
-  return { type: "list_item", children: parseBlocks(innerCtx, 1) };
+  const innerCtx = subContext(ctx, [content, ...contLines], start);
+  const item: ListItemNode = { type: "list_item", children: parseBlocks(innerCtx, 1) };
+  stampLines(ctx, item, start, ctx.pos);
+  return item;
 }
 
 function taskItemFromContent(
+  ctx: ParseContext,
+  start: number,
   parseBlocks: ParseBlocksFn,
   checked: boolean,
   content: string,
   contLines: string[],
 ): TaskItemNode {
-  const innerCtx: ParseContext = { lines: [content, ...contLines], pos: 0 };
-  return { type: "task_item", checked, children: parseBlocks(innerCtx, 1) };
+  const innerCtx = subContext(ctx, [content, ...contLines], start);
+  const item: TaskItemNode = { type: "task_item", checked, children: parseBlocks(innerCtx, 1) };
+  stampLines(ctx, item, start, ctx.pos);
+  return item;
 }
 
 export function parseTaskList(
@@ -101,12 +111,13 @@ export function parseTaskList(
     baseIndent ??= indent;
     if (indent !== baseIndent) break;
 
+    const itemStart = ctx.pos;
     advance(ctx);
     const checked = match[1] !== " ";
     const content = match[2];
     const contLines: string[] = [];
     collectContinuation(ctx, contLines, baseIndent);
-    items.push(taskItemFromContent(parseBlocks, checked, content, contLines));
+    items.push(taskItemFromContent(ctx, itemStart, parseBlocks, checked, content, contLines));
   }
 
   return { type: "task_list", children: items };
@@ -130,6 +141,7 @@ export function parseOrderedList(
     baseIndent ??= indent;
     if (indent !== baseIndent) break;
 
+    const itemStart = ctx.pos;
     advance(ctx);
     if (first) {
       start = Number.parseInt(match[1], 10);
@@ -139,7 +151,7 @@ export function parseOrderedList(
     const content = match[3];
     const contLines: string[] = [];
     collectContinuation(ctx, contLines, baseIndent);
-    items.push(listItemFromContent(parseBlocks, content, contLines));
+    items.push(listItemFromContent(ctx, itemStart, parseBlocks, content, contLines));
   }
 
   return { type: "ordered_list", start, children: items };
@@ -161,11 +173,12 @@ export function parseUnorderedList(
     baseIndent ??= indent;
     if (indent !== baseIndent) break;
 
+    const itemStart = ctx.pos;
     advance(ctx);
     const content = match[1];
     const contLines: string[] = [];
     collectContinuation(ctx, contLines, baseIndent);
-    items.push(listItemFromContent(parseBlocks, content, contLines));
+    items.push(listItemFromContent(ctx, itemStart, parseBlocks, content, contLines));
   }
 
   return { type: "unordered_list", children: items };

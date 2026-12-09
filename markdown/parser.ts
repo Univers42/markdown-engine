@@ -45,7 +45,7 @@ import {
 } from "./parserBlockNested";
 
 import { coerceMarkdownInput } from "./input";
-import { restAsSourceText } from "./parserBlockContext";
+import { restAsSourceText, stampLines } from "./parserBlockContext";
 import { enterNesting, leaveNesting } from "./nestingDepth";
 import { nestHtmlBlocks } from "./htmlSubset/nest";
 import {
@@ -60,28 +60,39 @@ export { parseInline } from "./parserInline";
 export interface RichParseOptions {
   /** Parse GitHub's README HTML subset into html_element nodes (devil ruling U3). */
   htmlSubset?: boolean;
+  /** Give every block, list item, task item and table row its `line` and `endLine`. */
+  positions?: boolean;
 }
 
 // The subset parse refuses input over 200 KB whole (UTF-8 bytes): a partial
 // README would render as something its author never wrote.
 export function parse(input: string, options?: RichParseOptions): BlockNode[] {
   const markdown = coerceMarkdownInput(input);
-  if (!options?.htmlSubset) return parseBlocksOfSource(markdown);
+  const positions = options?.positions === true;
+  if (!options?.htmlSubset) return parseBlocksOfSource(markdown, positions);
   if (exceedsUtf8Bytes(markdown, MAX_SUBSET_INPUT_BYTES)) return [];
-  return runInHtmlSubsetSession(markdown.length, () => parseBlocksOfSource(markdown));
+  return runInHtmlSubsetSession(markdown.length, () => parseBlocksOfSource(markdown, positions));
 }
 
-function parseBlocksOfSource(markdown: string): BlockNode[] {
+function parseBlocksOfSource(markdown: string, positions: boolean): BlockNode[] {
   const allLines = markdown.split("\n");
   const frontMatter = parseFrontMatter(allLines);
-  const { lines, definitions } = collectRefDefinitions(
-    frontMatter ? allLines.slice(frontMatter.consumed) : allLines,
+  const consumed = frontMatter?.consumed ?? 0;
+  const body = frontMatter ? allLines.slice(consumed) : allLines;
+  const { lines, definitions, lineMap } = collectRefDefinitions(
+    body,
+    positions ? body.map((_, index) => consumed + index + 1) : undefined,
   );
   setInlineRefDefinitions(definitions.size > 0 ? definitions : null);
   try {
-    const ctx: ParseContext = { lines, pos: 0 };
+    const ctx: ParseContext = lineMap ? { lines, pos: 0, lineMap } : { lines, pos: 0 };
     const blocks = parseBlocks(ctx, 0);
-    return frontMatter ? [frontMatter.node, ...blocks] : blocks;
+    if (!frontMatter) return blocks;
+    if (positions) {
+      frontMatter.node.line = 1;
+      frontMatter.node.endLine = consumed;
+    }
+    return [frontMatter.node, ...blocks];
   } finally {
     setInlineRefDefinitions(null);
   }
@@ -267,11 +278,17 @@ function parseBlockStep(ctx: ParseContext, indent: number): BlockNode | null {
   // This can only trip on a parser bug — degrade to skipping one line
   // instead of looping forever on it.
   if (ctx.pos === before) advance(ctx);
+  if (node && ctx.lineMap) stampLines(ctx, node, before, ctx.pos);
   return node;
 }
 
 function parseBlocks(ctx: ParseContext, indent: number): BlockNode[] {
-  if (!enterNesting()) return restAsSourceText(ctx);
+  if (!enterNesting()) {
+    const start = ctx.pos;
+    const rest = restAsSourceText(ctx);
+    if (rest.length > 0) stampLines(ctx, rest[0], start, ctx.pos);
+    return rest;
+  }
   try {
     return parseBlockRun(ctx, indent);
   } finally {
@@ -281,7 +298,9 @@ function parseBlocks(ctx: ParseContext, indent: number): BlockNode[] {
 
 function parseBlockRun(ctx: ParseContext, indent: number): BlockNode[] {
   const hasMore = (): boolean => ctx.pos < ctx.lines.length;
-  if (isHtmlSubsetActive()) return nestHtmlBlocks(hasMore, () => parseBlockStep(ctx, indent));
+  if (isHtmlSubsetActive()) {
+    return nestHtmlBlocks(hasMore, () => parseBlockStep(ctx, indent), ctx.lineMap !== undefined);
+  }
   const blocks: BlockNode[] = [];
   while (hasMore()) {
     const node = parseBlockStep(ctx, indent);

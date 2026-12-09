@@ -15,6 +15,7 @@ import type { BlockNode } from "./ast";
 import { matchBracketToggle, matchCompactToggle } from "./blockLineMatchers";
 import type { ParseContext } from "./parserBlockHelpers";
 import { advance } from "./parserBlockHelpers";
+import { subContext } from "./parserBlockContext";
 import { parseInline } from "./parserInline";
 
 export type ParseBlocksFn = (ctx: ParseContext, indent: number) => BlockNode[];
@@ -35,6 +36,7 @@ export function parseToggle(
   parseBlocks: ParseBlocksFn,
 ): BlockNode {
   const header = advance(ctx).trimStart();
+  const bodyStart = ctx.pos;
   // Two openers: the explicit "> [>]" / "> [toggle]" form, and the compact
   // "#..######>" form (the editor's toggle-heading) which also carries a level.
   const compact = matchCompactToggle(header);
@@ -54,7 +56,7 @@ export function parseToggle(
     advance(ctx);
   }
 
-  const innerCtx: ParseContext = { lines: bodyLines, pos: 0 };
+  const innerCtx = subContext(ctx, bodyLines, bodyStart);
   return {
     type: "toggle",
     summary: parseInline(summaryText),
@@ -67,6 +69,7 @@ export function parseBlockquote(
   ctx: ParseContext,
   parseBlocks: ParseBlocksFn,
 ): BlockNode {
+  const start = ctx.pos;
   const innerLines: string[] = [];
   while (ctx.pos < ctx.lines.length) {
     const line = ctx.lines[ctx.pos];
@@ -84,7 +87,7 @@ export function parseBlockquote(
     }
   }
 
-  const innerCtx: ParseContext = { lines: innerLines, pos: 0 };
+  const innerCtx = subContext(ctx, innerLines, start);
   return { type: "blockquote", children: parseBlocks(innerCtx, 0) };
 }
 
@@ -96,6 +99,7 @@ export function parseCallout(
   const calloutMatch = /^>\s*\[!([^\]]+?)\]\s*(.*)/.exec(firstLine);
   const kind = calloutMatch?.[1] || "note";
   const titleText = calloutMatch?.[2] || "";
+  const bodyStart = ctx.pos;
   const innerLines: string[] = [];
   while (ctx.pos < ctx.lines.length) {
     const line = ctx.lines[ctx.pos].trimStart();
@@ -110,7 +114,7 @@ export function parseCallout(
     }
   }
 
-  const innerCtx: ParseContext = { lines: innerLines, pos: 0 };
+  const innerCtx = subContext(ctx, innerLines, bodyStart);
   return {
     type: "callout",
     kind: kind.toLowerCase(),

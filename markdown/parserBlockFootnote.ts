@@ -14,9 +14,11 @@
 import type { BlockNode } from './ast';
 import type { ParseContext } from './parserBlockHelpers';
 import { advance } from './parserBlockHelpers';
+import { subContext } from './parserBlockContext';
 import type { ParseBlocksFn } from './parserBlockQuote';
 
 export function parseFootnoteDef(ctx: ParseContext, parseBlocks: ParseBlocksFn): BlockNode {
+  const start = ctx.pos;
   const line = advance(ctx);
   const match = /^\[\^([^\]]+)\]:\s*(.*)/.exec(line);
   const label = match?.[1] || '';
@@ -33,6 +35,6 @@ export function parseFootnoteDef(ctx: ParseContext, parseBlocks: ParseBlocksFn):
     }
   }
 
-  const innerCtx: ParseContext = { lines: contLines, pos: 0 };
+  const innerCtx = subContext(ctx, contLines, start);
   return { type: 'footnote_def', label, children: parseBlocks(innerCtx, 1) };
 }

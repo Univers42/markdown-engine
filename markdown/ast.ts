@@ -55,7 +55,7 @@ export type InlineNode =
 // An allowlisted GitHub HTML element (parse option `htmlSubset`). Generic on the
 // child type because inline consumers recurse into `children` as InlineNode[];
 // a block-level element may also hold markdown blocks parsed inside it.
-export interface HtmlElementShape<Child> {
+export interface HtmlElementShape<Child> extends SourceLines {
   type: 'html_element';
   tag: string;
   attrs: Record<string, string>;
@@ -66,7 +66,16 @@ export type HtmlElementNode = HtmlElementShape<BlockNode | InlineNode>;
 
 // ─── Block nodes (structural containers) ──────────────────────────────────────
 
-export type BlockNode =
+/**
+ * Set only by `parse(source, { positions: true })`: the 1-based first source
+ * line and the last one (inclusive, trailing blank lines excluded).
+ */
+export interface SourceLines {
+  line?: number;
+  endLine?: number;
+}
+
+export type BlockNode = (
   | { type: 'document'; children: BlockNode[] }
   | { type: 'paragraph'; children: InlineNode[] }
   | { type: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; children: InlineNode[]; id?: string }
@@ -86,7 +95,8 @@ export type BlockNode =
   | { type: 'toggle'; summary: InlineNode[]; children: BlockNode[]; level?: 1 | 2 | 3 | 4 | 5 | 6 }
   | { type: 'front_matter'; value: string }
   | { type: 'container'; kind: string; params?: string; attributes?: ContainerAttributes; children: BlockNode[] }
-  | HtmlElementNode;
+  | HtmlElementNode
+) & SourceLines;
 
 /** A container opener's trailing `{k=v …}`: raw strings, validated by the host. */
 export interface ContainerAttributes {
@@ -96,18 +106,18 @@ export interface ContainerAttributes {
   dropped: string[];
 }
 
-export interface ListItemNode {
+export interface ListItemNode extends SourceLines {
   type: 'list_item';
   children: BlockNode[];
 }
 
-export interface TaskItemNode {
+export interface TaskItemNode extends SourceLines {
   type: 'task_item';
   checked: boolean;
   children: BlockNode[];
 }
 
-export interface TableRowNode {
+export interface TableRowNode extends SourceLines {
   type: 'table_row';
   cells: TableCellNode[];
 }

@@ -78,7 +78,16 @@ export interface SourceLines {
 export type BlockNode = (
   | { type: 'document'; children: BlockNode[] }
   | { type: 'paragraph'; children: InlineNode[] }
-  | { type: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; children: InlineNode[]; id?: string }
+  | {
+      type: 'heading';
+      level: 1 | 2 | 3 | 4 | 5 | 6;
+      children: InlineNode[];
+      id?: string;
+      /** Set by headingAttributes(): space-prefixed class names. */
+      classes?: string;
+      /** Set by headingAttributes(): `--a:1;--b:2`. */
+      style?: string;
+    }
   | { type: 'blockquote'; children: BlockNode[] }
   | { type: 'code_block'; lang: string; meta?: string; value: string }
   | { type: 'ordered_list'; start: number; children: ListItemNode[] }

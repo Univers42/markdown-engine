@@ -413,10 +413,13 @@ function renderBlockByDefault(
     case "heading": {
       const tag = `h${node.level}`;
       const id = node.id ? ` id="${esc(node.id)}"` : "";
+      const own = node.classes || node.style
+        ? `${classAttr({ cls: `${style.cls}${esc(node.classes ?? "")}`, attrs: "" })}${node.style ? ` style="${esc(node.style)}"` : ""}${style.attrs}${blockStateAttr}`
+        : tagAttrs;
       const anchor = o.headingAnchors === true && node.id
         ? `<a class="${o.classPrefix}-heading-anchor" href="#${esc(node.id)}" aria-label="Permalink: ${esc(inlineNodesToPlainText(node.children))}">#</a>`
         : "";
-      return `<${tag}${id}${tagAttrs}>${renderInlines(node.children, o)}${anchor}</${tag}>`;
+      return `<${tag}${id}${own}>${renderInlines(node.children, o)}${anchor}</${tag}>`;
     }
 
     case "blockquote":

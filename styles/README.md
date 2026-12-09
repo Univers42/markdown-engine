@@ -85,6 +85,7 @@ your own that is not in a layer wins over both, whatever its selector, so
 - a theme, or a few `--md-*` values on `:root`;
 - `classes` and `attributes` render options: one node type everywhere;
 - `blockAttributes: true`: `:::card Title {.victory #austerlitz --md-color-link=crimson}` on one block;
+- the `headingAttributes()` transform: `## Waterloo {.defeat #w1815}` on one heading;
 - `styleBlocks: true`: a ```` ```css style ```` fence in the document becomes a `<style>` element;
 - `trustedHtml: true`: raw HTML blocks are written as they are.
 

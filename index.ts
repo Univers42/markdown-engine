@@ -323,6 +323,16 @@ export { collectHeadings, type HeadingEntry } from "./markdown/headings";
 export { mapBlocks, type BlockMapper } from "./markdown/mapBlocks";
 
 /**
+ * A transform that reads `{.class #id --property=value}` after a heading's text
+ * onto the heading. Put it before `uniqueHeadingIds()`.
+ *
+ * @example
+ * import { headingAttributes, parse, renderHtml } from "markengine";
+ * renderHtml(parse("## Waterloo {.defeat}"), { transform: [headingAttributes()] });
+ */
+export { headingAttributes } from "./markdown/headings";
+
+/**
  * A transform that leaves no two headings with the same id (`intro`, `intro-1`, …).
  *
  * @example

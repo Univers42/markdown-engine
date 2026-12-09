@@ -1,5 +1,6 @@
 /* MarkEngine dark theme: values for the variables markengine.css reads. */
 
+@layer markengine.theme {
 [data-theme="dark"] {
   --md-color-text: #e6edf3;
   --md-color-bg: #0d1117;
@@ -93,4 +94,5 @@
     --md-radius-small: 4px;
     --md-duration: 120ms;
   }
+}
 }

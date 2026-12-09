@@ -1,5 +1,6 @@
 /* MarkEngine high-contrast theme: values for the variables markengine.css reads. */
 
+@layer markengine.theme {
 [data-theme="high-contrast"] {
   --md-color-text: #ffffff;
   --md-color-bg: #000000;
@@ -44,4 +45,5 @@
   --md-radius: 8px;
   --md-radius-small: 4px;
   --md-duration: 120ms;
+}
 }

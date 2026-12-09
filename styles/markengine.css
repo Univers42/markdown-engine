@@ -2,8 +2,12 @@
  * MarkEngine default stylesheet.
  * Styles what renderHtml emits with classPrefix "md" inside a .markdown-body wrapper.
  * Every visual value is a --md-* variable; load one file from themes/ to give them values.
+ * Everything sits in cascade layers, so any CSS of your own that is not in a layer wins.
  */
 
+@layer markengine.theme, markengine.base;
+
+@layer markengine.base {
 .markdown-body {
   box-sizing: border-box;
   max-width: var(--md-content-width);
@@ -430,4 +434,272 @@
   color: var(--md-color-muted);
   text-align: right;
   user-select: none;
+}
+
+/*
+ * Content blocks, written as ::: blocks:
+ *   :::hero > :::column … :::column    split opening: text beside an image
+ *   :::stats > :::stat                 big figures: **52** then a caption
+ *   :::timeline > a list               **year** then the event, on a line
+ *   :::quote > a blockquote            a large centred pull quote
+ *   :::compare > :::column :::column   two sides, the first good, the last bad
+ *   :::grid {.numbered}                cards counted 01, 02, … (blockAttributes)
+ *   wrapperClass "markdown-body md-numbered"   numbered sections and contents
+ */
+.markdown-body :is(.md-container-stats, .md-container-timeline, .md-container-quote, .md-container-compare) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.markdown-body :is(.md-container-stats, .md-container-compare) > * + * { margin-top: 0; }
+
+/* Split hero: the first column holds the text, the next the picture. */
+.markdown-body .md-container-hero:has(> .md-container-column) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--md-space-5);
+  text-align: left;
+}
+
+.markdown-body .md-container-hero > * + * { margin-top: 0; }
+.markdown-body .md-container-hero > .md-container-column > p { max-width: none; margin-inline: 0; }
+.markdown-body .md-container-hero h1 .md-heading-anchor { display: none; }
+
+.markdown-body .md-container-hero p:first-child > em:only-child {
+  color: var(--md-color-link);
+  font-size: var(--md-font-size-small);
+  font-style: normal;
+  font-weight: var(--md-font-weight-heading);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.markdown-body .md-container-hero p:has(> a:only-child) a {
+  display: inline-block;
+  padding: var(--md-space-2) var(--md-space-4);
+  border: 1px solid var(--md-color-link);
+  border-radius: var(--md-radius);
+  font-weight: var(--md-font-weight-heading);
+  text-decoration: none;
+  transition: background var(--md-duration), color var(--md-duration);
+}
+
+.markdown-body .md-container-hero p:has(> a:only-child) a:hover {
+  background: var(--md-color-link);
+  color: var(--md-color-bg);
+}
+
+.markdown-body .md-container-hero img {
+  display: block;
+  width: 100%;
+  border-radius: var(--md-radius);
+  box-shadow: var(--md-shadow);
+}
+
+.markdown-body .md-container-hero > .md-container-column:last-child > p:last-child:not(:has(img)) {
+  color: var(--md-color-muted);
+  font-size: var(--md-font-size-small);
+  text-align: center;
+}
+
+@media (max-width: 48rem) {
+  .markdown-body .md-container-hero:has(> .md-container-column) { grid-template-columns: 1fr; }
+}
+
+/* Stats: cells share one frame, the figure large above its caption. */
+.markdown-body .md-container-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--md-color-border);
+  border-radius: var(--md-radius);
+  background: var(--md-color-border);
+}
+
+.markdown-body .md-container-stat {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--md-color-muted);
+  font-size: var(--md-font-size-small);
+}
+
+.markdown-body .md-container-stat strong {
+  display: block;
+  color: var(--md-color-link);
+  font-family: var(--md-font-heading);
+  font-size: var(--md-font-size-h1);
+  font-weight: var(--md-font-weight-heading);
+  line-height: var(--md-line-height-heading);
+}
+
+/* Timeline: a line down the middle, a dot per event, the date to its left. */
+.markdown-body .md-container-timeline {
+  --md-timeline-date: 7.5rem;
+}
+
+.markdown-body .md-container-timeline ul {
+  position: relative;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-body .md-container-timeline ul::before {
+  position: absolute;
+  top: var(--md-space-2);
+  bottom: var(--md-space-2);
+  left: calc(var(--md-timeline-date) + var(--md-space-3));
+  width: 1px;
+  content: "";
+  background: var(--md-color-border);
+}
+
+.markdown-body .md-container-timeline li { position: relative; padding-block: var(--md-space-1); }
+
+.markdown-body .md-container-timeline li::before {
+  position: absolute;
+  top: calc(var(--md-space-1) + 0.6em);
+  left: calc(var(--md-timeline-date) + var(--md-space-3) - 0.3rem);
+  width: 0.6rem;
+  height: 0.6rem;
+  box-sizing: border-box;
+  content: "";
+  border: 2px solid var(--md-color-link);
+  border-radius: 50%;
+  background: var(--md-color-bg);
+}
+
+.markdown-body .md-container-timeline li:hover::before { background: var(--md-color-link); }
+
+.markdown-body .md-container-timeline li > p {
+  display: grid;
+  grid-template-columns: var(--md-timeline-date) 1fr;
+  gap: calc(var(--md-space-3) * 2);
+}
+
+.markdown-body .md-container-timeline li > p > strong:first-child {
+  color: var(--md-color-link);
+  font-family: var(--md-font-heading);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 36rem) {
+  .markdown-body .md-container-timeline ul::before { left: 0.3rem; }
+  .markdown-body .md-container-timeline li { padding-left: var(--md-space-4); }
+  .markdown-body .md-container-timeline li::before { left: 0; }
+  .markdown-body .md-container-timeline li > p { display: block; }
+  .markdown-body .md-container-timeline li > p > strong:first-child { display: block; text-align: left; }
+}
+
+/* Quote: a large centred pull quote. */
+.markdown-body .md-container-quote { padding-block: var(--md-space-4); }
+
+.markdown-body .md-container-quote blockquote {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  color: var(--md-color-text);
+  font-family: var(--md-font-heading);
+  font-size: var(--md-font-size-h2);
+  font-style: italic;
+  line-height: var(--md-line-height-heading);
+  text-align: center;
+}
+
+.markdown-body .md-container-quote blockquote::before {
+  display: block;
+  content: "\201C";
+  color: var(--md-color-link);
+  font-size: calc(var(--md-font-size-h1) * 2);
+  line-height: 0.6;
+}
+
+/* Compare: two sides; the first reads as gains, the last as costs. */
+.markdown-body .md-container-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--md-space-3);
+}
+
+.markdown-body .md-container-compare > .md-container-column {
+  --md-compare-tone: var(--md-color-tip);
+  padding: var(--md-space-3) var(--md-space-4);
+  border: 1px solid color-mix(in srgb, var(--md-compare-tone) 35%, transparent);
+  border-top: var(--md-space-1) solid var(--md-compare-tone);
+  border-radius: var(--md-radius);
+  background: color-mix(in srgb, var(--md-compare-tone) 7%, var(--md-color-surface));
+}
+
+.markdown-body .md-container-compare > .md-container-column:last-child:not(:first-child) { --md-compare-tone: var(--md-color-danger); }
+.markdown-body .md-container-compare > .md-container-column > p:first-child strong { color: var(--md-compare-tone); }
+.markdown-body .md-container-compare li::marker { color: var(--md-compare-tone); }
+
+/* A contents list inside a card or column takes its frame from there. */
+.markdown-body :is(.md-container-card, .md-container-column) > .md-container-toc {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Cards in a grid lift under the pointer; .numbered counts them. */
+.markdown-body .md-container-grid > .md-container-card {
+  position: relative;
+  transition: transform var(--md-duration), border-color var(--md-duration);
+}
+
+.markdown-body .md-container-grid > .md-container-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--md-color-link);
+}
+
+.markdown-body .md-container-grid.numbered { counter-reset: md-card; }
+.markdown-body .md-container-grid.numbered > .md-container-card { padding-top: calc(var(--md-space-3) * 3); counter-increment: md-card; }
+
+.markdown-body .md-container-grid.numbered > .md-container-card::after {
+  position: absolute;
+  top: var(--md-space-3);
+  right: var(--md-space-4);
+  content: counter(md-card, decimal-leading-zero);
+  color: var(--md-color-muted);
+  font-family: var(--md-font-heading);
+  font-size: var(--md-font-size-h2);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-body .md-container-grid > .md-container-card:hover { transform: none; }
+}
+
+/* md-numbered: every section and contents entry gets its number. --md-chapter-label sets the word before it. */
+.markdown-body.md-numbered { counter-reset: md-chapter; }
+.markdown-body.md-numbered > h2 { counter-increment: md-chapter; }
+
+.markdown-body.md-numbered > h2::before {
+  display: block;
+  margin-bottom: var(--md-space-1);
+  content: var(--md-chapter-label, "") counter(md-chapter, upper-roman);
+  color: var(--md-color-link);
+  font-family: var(--md-font-body);
+  font-size: var(--md-font-size-small);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.markdown-body.md-numbered .md-container-toc > ul { counter-reset: md-toc; }
+.markdown-body.md-numbered .md-container-toc > ul > li { counter-increment: md-toc; }
+.markdown-body.md-numbered .md-container-toc ul ul { padding-left: 2.5em; }
+
+.markdown-body.md-numbered .md-container-toc > ul > li > p::before {
+  display: inline-block;
+  min-width: 2.5em;
+  content: counter(md-toc, upper-roman);
+  color: var(--md-color-link);
+}
 }

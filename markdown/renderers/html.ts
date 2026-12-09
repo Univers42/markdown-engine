@@ -38,6 +38,7 @@ import { parseHtmlFragment } from "../htmlSubset/nest";
 import { inlineNodesToPlainText, renderInlineNodesToHtml, type InlineHtmlOptions } from "./inlineHtml";
 import { gatherFootnotes } from "./footnoteSection";
 import { renderCodeFrame } from "./codeFrame";
+import { splitBlockAttributes } from "./blockAttributes";
 import { renderHtmlElementToHtml } from "./htmlSubset";
 import {
   resolveIndexedMarkdownMode,
@@ -54,6 +55,12 @@ export type BlockTransform = (blocks: BlockNode[]) => BlockNode[];
 export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOptions {
   /** `false` leaves out the editor's `data-block-state` and `data-mode` attributes. Default true. */
   blockState?: boolean;
+  /** `true` reads `.class`, `#id` and `--property=value` from a container opener's trailing `{…}`. Default false. */
+  blockAttributes?: boolean;
+  /** `true` turns a ```` ```css style ```` fence into a `<style>` element: for documents you trust. Default false. */
+  styleBlocks?: boolean;
+  /** `true` writes raw HTML blocks as they are, unparsed: for documents you trust. Default false. */
+  trustedHtml?: boolean;
   /** `true` renders a code block as a figure: title, one span per line, highlighted and numbered lines, diff marks. */
   codeFrames?: boolean;
   /** The host's highlighter: HTML for a block's code, used as is. Undefined or null leaves the code plain. */
@@ -79,7 +86,7 @@ type ResolvedHtmlRenderOptions = Required<
     "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode" | "blockState"
   >
 > &
-  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors" | "codeFrames"> & {
+  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors" | "codeFrames" | "blockAttributes" | "styleBlocks" | "trustedHtml"> & {
     /** The caller's `highlight`, made safe: a failure is reported and gives undefined. */
     highlightCode?: (node: CodeBlockNode) => string | undefined;
     /** Present only with `footnotes: "section"`. */
@@ -131,6 +138,10 @@ function highlightSafely(
   if (typeof result === "string") return result;
   if (result != null) diagnostics?.push(renderError(`The highlighter returned ${typeof result}, not a string, so this code block is shown plain.`, node.line));
   return undefined;
+}
+
+function isStyleFence(node: CodeBlockNode): boolean {
+  return node.lang.toLowerCase() === "css" && /(?:^|\s)style(?:\s|$)/.test(node.meta ?? "");
 }
 
 function stateAttr(o: ResolvedHtmlRenderOptions, modeState: MarkdownModeState): string {
@@ -407,6 +418,7 @@ function renderBlockByDefault(
       return `<blockquote${tagAttrs}>\n${renderChildBlocks(node.children, o, modeState)}\n</blockquote>`;
 
     case "code_block": {
+      if (o.styleBlocks === true && isStyleFence(node)) return `<style>\n${node.value.replace(/</g, "\\3c ")}\n</style>`;
       const highlighted = o.highlightCode?.(node);
       if (o.codeFrames === true) {
         return renderCodeFrame({
@@ -449,7 +461,8 @@ function renderBlockByDefault(
       return `<div class="${o.classPrefix}-math-block${style.cls}"${style.attrs}${blockStateAttr}>${esc(node.value)}</div>`;
 
     case "html_block":
-      return o.sanitizeHtml ? `<!-- sanitized html block -->` : renderChildBlocks(parseHtmlFragment(node.value), o, modeState);
+      if (o.sanitizeHtml) return `<!-- sanitized html block -->`;
+      return o.trustedHtml === true ? node.value : renderChildBlocks(parseHtmlFragment(node.value), o, modeState);
 
     case "html_element":
       return renderHtmlElementToHtml(node, (child) =>
@@ -470,9 +483,14 @@ function renderBlockByDefault(
 
     case "container": {
       const cls = esc(kindClassName(o.classPrefix, "container", node.kind));
-      const params = node.params ? ` data-params="${esc(node.params)}"` : "";
+      const extra = o.blockAttributes === true ? splitBlockAttributes(node.params) : undefined;
+      const paramText = extra ? extra.params : node.params;
+      const params = paramText ? ` data-params="${esc(paramText)}"` : "";
+      const own = extra
+        ? `${extra.id === undefined ? "" : ` id="${esc(extra.id)}"`}${extra.style ? ` style="${esc(extra.style)}"` : ""}`
+        : "";
       const body = renderChildBlocks(node.children, o, modeState);
-      return `<div class="${cls}${style.cls}"${params}${style.attrs}${blockStateAttr}>\n${body}\n</div>`;
+      return `<div class="${cls}${style.cls}${esc(extra?.classes ?? "")}"${params}${own}${style.attrs}${blockStateAttr}>\n${body}\n</div>`;
     }
 
     default:

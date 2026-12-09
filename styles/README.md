@@ -59,4 +59,32 @@ Text
 
 `:::hero` centres an opening title and lead. Columns and grids wrap on narrow screens.
 
-To restyle one node type without a theme, use the `classes` and `attributes` render options.
+## Content blocks
+
+| Write | Get |
+| --- | --- |
+| `:::hero` holding two `:::column` | text beside a picture, stacked when narrow |
+| `:::stats` holding `:::stat` with `**52**` then a caption | a band of large figures |
+| `:::timeline` holding a list of `**1804** event` | a dated line with a dot per event |
+| `:::quote` holding a `> blockquote` | a large centred pull quote |
+| `:::compare` holding two `:::column` | two sides, the first tinted as gains, the last as costs |
+| `:::grid {.numbered}` | cards counted 01, 02, … |
+| `wrapperClass: "markdown-body md-numbered"` | numbered sections and contents; `--md-chapter-label: "Chapter "` adds a word |
+
+`{.numbered}` and the other `{.class #id --property=value}` tokens need the `blockAttributes: true`
+render option; without it the brace group stays in `data-params` as before.
+
+## Making it yours
+
+The stylesheet sits in the cascade layers `markengine.theme` and `markengine.base`. Any CSS of
+your own that is not in a layer wins over both, whatever its selector, so
+`.md-container-card { border-radius: 0 }` is enough. Other ways in, from widest to narrowest:
+
+- a theme, or a few `--md-*` values on `:root`;
+- `classes` and `attributes` render options: one node type everywhere;
+- `blockAttributes: true`: `:::card Title {.victory #austerlitz --md-color-link=crimson}` on one block;
+- `styleBlocks: true`: a ```` ```css style ```` fence in the document becomes a `<style>` element;
+- `trustedHtml: true`: raw HTML blocks are written as they are.
+
+The last two are for documents you trust, such as your own site: they let the document's author
+put any CSS or HTML on the page.

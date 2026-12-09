@@ -45,7 +45,7 @@ test("styles: every variable the stylesheet uses without a fallback is declared 
 
 test("styles: theme files declare nothing but --md-* properties", () => {
   for (const theme of THEMES) {
-    const body = themes[theme].replace(/@media[^{]*\{/g, "").replace(/[^{}]*\{/g, "").replace(/\}/g, "");
+    const body = themes[theme].replace(/@(?:media|layer)[^{;]*\{/g, "").replace(/[^{}]*\{/g, "").replace(/\}/g, "");
     for (const declaration of body.split(";").map((part) => part.trim()).filter(Boolean)) {
       assert.match(declaration, /^--md-[\w-]+\s*:/, `themes/${theme}.css: ${declaration}`);
     }

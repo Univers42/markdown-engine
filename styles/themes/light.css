@@ -1,5 +1,6 @@
 /* MarkEngine light theme: values for the variables markengine.css reads. */
 
+@layer markengine.theme {
 :root,
 [data-theme="light"] {
   --md-color-text: #1f2328;
@@ -45,4 +46,5 @@
   --md-radius: 8px;
   --md-radius-small: 4px;
   --md-duration: 120ms;
+}
 }

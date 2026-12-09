@@ -69,6 +69,8 @@ Text
 | `:::quote` holding a `> blockquote` | a large centred pull quote |
 | `:::compare` holding two `:::column` | two sides, the first tinted as gains, the last as costs |
 | `:::grid {.numbered}` | cards counted 01, 02, … |
+| `:::steps` holding an ordered list | numbered discs joined by a line |
+| `:::tabs` holding `:::tab Name` blocks or code blocks | tabs without a script, with the `tabs: true` render option; a code block is named by its `title`, else its language |
 | `wrapperClass: "markdown-body md-numbered"` | numbered sections and contents; `--md-chapter-label: "Chapter "` adds a word |
 
 `{.numbered}` and the other `{.class #id --property=value}` tokens need the `blockAttributes: true`

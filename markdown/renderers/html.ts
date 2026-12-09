@@ -39,6 +39,7 @@ import { inlineNodesToPlainText, renderInlineNodesToHtml, type InlineHtmlOptions
 import { gatherFootnotes } from "./footnoteSection";
 import { renderCodeFrame } from "./codeFrame";
 import { splitBlockAttributes } from "./blockAttributes";
+import { renderTabGroup, tabLabels } from "./tabs";
 import { renderHtmlElementToHtml } from "./htmlSubset";
 import {
   resolveIndexedMarkdownMode,
@@ -61,6 +62,8 @@ export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOpt
   styleBlocks?: boolean;
   /** `true` writes raw HTML blocks as they are, unparsed: for documents you trust. Default false. */
   trustedHtml?: boolean;
+  /** `true` turns a `:::tabs` block of `:::tab Name` blocks or code blocks into tabs, drawn without a script. Default false. */
+  tabs?: boolean;
   /** `true` renders a code block as a figure: title, one span per line, highlighted and numbered lines, diff marks. */
   codeFrames?: boolean;
   /** The host's highlighter: HTML for a block's code, used as is. Undefined or null leaves the code plain. */
@@ -86,7 +89,9 @@ type ResolvedHtmlRenderOptions = Required<
     "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode" | "blockState"
   >
 > &
-  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors" | "codeFrames" | "blockAttributes" | "styleBlocks" | "trustedHtml"> & {
+  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors" | "codeFrames" | "blockAttributes" | "styleBlocks" | "trustedHtml" | "tabs"> & {
+    /** Tab groups written so far, to name each group's radios apart. */
+    tabGroups?: number;
     /** The caller's `highlight`, made safe: a failure is reported and gives undefined. */
     highlightCode?: (node: CodeBlockNode) => string | undefined;
     /** Present only with `footnotes: "section"`. */
@@ -489,13 +494,26 @@ function renderBlockByDefault(
       const own = extra
         ? `${extra.id === undefined ? "" : ` id="${esc(extra.id)}"`}${extra.style ? ` style="${esc(extra.style)}"` : ""}`
         : "";
-      const body = renderChildBlocks(node.children, o, modeState);
-      return `<div class="${cls}${style.cls}${esc(extra?.classes ?? "")}"${params}${own}${style.attrs}${blockStateAttr}>\n${body}\n</div>`;
+      const open = `<div class="${cls}${style.cls}${esc(extra?.classes ?? "")}`;
+      const rest = `"${params}${own}${style.attrs}${blockStateAttr}>\n`;
+      const labels = o.tabs === true && node.kind === "tabs" ? tabLabels(node.children, paramsText(o)) : null;
+      if (labels) {
+        o.tabGroups = (o.tabGroups ?? 0) + 1;
+        const panels = node.children.map((child) =>
+          child.type === "container" ? renderChildBlocks(child.children, o, modeState) : renderBlock(child, o, modeState));
+        return renderTabGroup(`${open} ${o.classPrefix}-tabs${rest}`, o.tabGroups, labels.map(esc), panels);
+      }
+      return `${open}${rest}${renderChildBlocks(node.children, o, modeState)}\n</div>`;
     }
 
     default:
       return "";
   }
+}
+
+/** A tab's name: its params, less any `{…}` attributes when they are read. */
+function paramsText(o: ResolvedHtmlRenderOptions): (params: string) => string {
+  return (params) => (o.blockAttributes === true ? splitBlockAttributes(params).params : params);
 }
 
 function renderTaskItemContent(

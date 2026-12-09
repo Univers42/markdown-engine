@@ -444,9 +444,11 @@
  *   :::quote > a blockquote            a large centred pull quote
  *   :::compare > :::column :::column   two sides, the first good, the last bad
  *   :::grid {.numbered}                cards counted 01, 02, … (blockAttributes)
+ *   :::steps > an ordered list         numbered discs on a running line
+ *   :::tabs > :::tab Name, or code     tabs without a script (option tabs)
  *   wrapperClass "markdown-body md-numbered"   numbered sections and contents
  */
-.markdown-body :is(.md-container-stats, .md-container-timeline, .md-container-quote, .md-container-compare) {
+.markdown-body :is(.md-container-stats, .md-container-timeline, .md-container-quote, .md-container-compare, .md-container-steps) {
   padding: 0;
   border: 0;
   background: transparent;
@@ -676,6 +678,101 @@
 @media (prefers-reduced-motion: reduce) {
   .markdown-body .md-container-grid > .md-container-card:hover { transform: none; }
 }
+
+/* Tabs (option tabs): the labels in a row, the panel after the checked radio below them. */
+.markdown-body .md-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  overflow: hidden;
+}
+
+.markdown-body .md-tabs > * + * { margin-top: 0; }
+
+.markdown-body .md-tabs > .md-tab-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.markdown-body .md-tabs > label {
+  padding: var(--md-space-2) var(--md-space-4);
+  border-bottom: 2px solid transparent;
+  color: var(--md-color-muted);
+  cursor: pointer;
+  font-size: var(--md-font-size-small);
+  font-weight: var(--md-font-weight-heading);
+  transition: color var(--md-duration), border-color var(--md-duration);
+}
+
+.markdown-body .md-tabs > label:hover { color: var(--md-color-text); }
+.markdown-body .md-tabs > .md-tab-input:checked + label { border-bottom-color: var(--md-color-link); color: var(--md-color-link); }
+.markdown-body .md-tabs > .md-tab-input:focus-visible + label { outline: 2px solid var(--md-color-focus); outline-offset: -2px; }
+
+.markdown-body .md-tabs > .md-tab-panel {
+  display: none;
+  order: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--md-space-4);
+  border-top: 1px solid var(--md-color-border);
+}
+
+.markdown-body .md-tabs > .md-tab-input:checked + label + .md-tab-panel { display: block; }
+.markdown-body .md-tab-panel > :first-child { margin-top: 0; }
+.markdown-body .md-tab-panel > :last-child { margin-bottom: 0; }
+
+/* A code group: the tab already names the code, and the panel is its frame. */
+.markdown-body .md-tab-panel:has(> .md-code:only-child) { padding: 0; }
+.markdown-body .md-tab-panel > .md-code:only-child { border: 0; border-radius: 0; }
+.markdown-body .md-tab-panel > .md-code > .md-code-title { display: none; }
+
+@media print {
+  .markdown-body .md-tabs > .md-tab-panel { display: block; }
+}
+
+/* Steps: an ordered list, each item a numbered disc on one running line. */
+.markdown-body .md-container-steps > ol {
+  padding-left: 0;
+  counter-reset: md-step;
+  list-style: none;
+}
+
+.markdown-body .md-container-steps > ol > li {
+  position: relative;
+  padding: 0 0 var(--md-space-4) calc(var(--md-space-5) + var(--md-space-3));
+  counter-increment: md-step;
+}
+
+.markdown-body .md-container-steps > ol > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: var(--md-space-5);
+  height: var(--md-space-5);
+  place-items: center;
+  border: 1px solid var(--md-color-link);
+  border-radius: 50%;
+  background: var(--md-color-bg);
+  color: var(--md-color-link);
+  content: counter(md-step);
+  font-weight: var(--md-font-weight-heading);
+}
+
+.markdown-body .md-container-steps > ol > li:not(:last-child)::after {
+  position: absolute;
+  top: var(--md-space-5);
+  bottom: 0;
+  left: calc(var(--md-space-5) / 2);
+  border-left: 1px solid var(--md-color-border);
+  content: "";
+}
+
+.markdown-body .md-container-steps > ol > li + li { margin-top: 0; }
+.markdown-body .md-container-steps > ol > li > p:first-child { margin-top: 0.3rem; }
+.markdown-body .md-container-steps > ol > li > p:first-child > strong:first-child { display: block; font-family: var(--md-font-heading); font-size: 1.1rem; }
 
 /* md-numbered: every section and contents entry gets its number. --md-chapter-label sets the word before it. */
 .markdown-body.md-numbered { counter-reset: md-chapter; }

@@ -380,3 +380,54 @@
   margin-inline: auto;
   color: var(--md-color-muted);
 }
+
+/* Code frames (codeFrames: true): title bar, highlighted, numbered and diff lines. */
+.markdown-body .md-code {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--md-color-border);
+  border-radius: var(--md-radius);
+  background: var(--md-color-code-bg);
+}
+
+.markdown-body .md-code > * + * { margin-top: 0; }
+
+.markdown-body .md-code-title {
+  padding: var(--md-space-2) var(--md-space-4);
+  border-bottom: 1px solid var(--md-color-border);
+  color: var(--md-color-muted);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-font-size-small);
+}
+
+.markdown-body .md-code > pre {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.markdown-body .md-code-line {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 100%;
+  padding-inline: var(--md-space-4);
+  border-left: var(--md-space-1) solid transparent;
+}
+
+.markdown-body .md-code-line-highlight {
+  border-left-color: var(--md-color-link);
+  background: color-mix(in srgb, var(--md-color-link) 12%, transparent);
+}
+
+.markdown-body .md-code-line-add { background: color-mix(in srgb, var(--md-color-tip) 16%, transparent); }
+.markdown-body .md-code-line-del { background: color-mix(in srgb, var(--md-color-danger) 16%, transparent); }
+
+.markdown-body .md-code-numbered .md-code-line::before {
+  display: inline-block;
+  width: 2.5em;
+  margin-right: var(--md-space-3);
+  content: attr(data-line);
+  color: var(--md-color-muted);
+  text-align: right;
+  user-select: none;
+}

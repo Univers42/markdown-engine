@@ -344,3 +344,14 @@ export { uniqueHeadingIds } from "./markdown/headings";
  * });
  */
 export { tableOfContents, type TableOfContentsOptions } from "./markdown/tableOfContents";
+
+/**
+ * Read a code fence's info string: title, highlighted line ranges, line
+ * numbers and diff. Never throws.
+ *
+ * @example
+ * import { parseCodeInfo } from "markengine";
+ * parseCodeInfo('title="a.ts" {1,3-5} showLineNumbers');
+ * // { title: "a.ts", lines: [[1, 1], [3, 5]], showLineNumbers: true, startLine: 1, diff: false }
+ */
+export { parseCodeInfo, type CodeInfo } from "./markdown/codeInfo";

@@ -37,6 +37,7 @@ import {
 import { parseHtmlFragment } from "../htmlSubset/nest";
 import { inlineNodesToPlainText, renderInlineNodesToHtml, type InlineHtmlOptions } from "./inlineHtml";
 import { gatherFootnotes } from "./footnoteSection";
+import { renderCodeFrame } from "./codeFrame";
 import { renderHtmlElementToHtml } from "./htmlSubset";
 import {
   resolveIndexedMarkdownMode,
@@ -53,6 +54,10 @@ export type BlockTransform = (blocks: BlockNode[]) => BlockNode[];
 export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOptions {
   /** `false` leaves out the editor's `data-block-state` and `data-mode` attributes. Default true. */
   blockState?: boolean;
+  /** `true` renders a code block as a figure: title, one span per line, highlighted and numbered lines, diff marks. */
+  codeFrames?: boolean;
+  /** The host's highlighter: HTML for a block's code, used as is. Undefined or null leaves the code plain. */
+  highlight?: (code: string, lang: string) => string | null | undefined;
   /** `true` adds a permalink after the text of every heading that has an id. Default false. */
   headingAnchors?: boolean;
   /** `"section"` gathers the footnote definitions into one numbered section at the end, with links both ways. */
@@ -74,7 +79,9 @@ type ResolvedHtmlRenderOptions = Required<
     "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode" | "blockState"
   >
 > &
-  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors"> & {
+  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors" | "codeFrames"> & {
+    /** The caller's `highlight`, made safe: a failure is reported and gives undefined. */
+    highlightCode?: (node: CodeBlockNode) => string | undefined;
     /** Present only with `footnotes: "section"`. */
     footnoteRef?: InlineHtmlOptions["footnoteRef"];
     /** Present only when the caller gave overrides. */
@@ -97,12 +104,33 @@ const defaults: ResolvedHtmlRenderOptions = {
 function resolveOptions(opts: HtmlRenderOptions | undefined, diagnostics: Diagnostic[] | null): ResolvedHtmlRenderOptions {
   const o: ResolvedHtmlRenderOptions = { ...defaults, ...opts };
   if (o.blockState !== false) o.blockState = true;
+  const highlight = opts?.highlight;
+  if (typeof highlight === "function") o.highlightCode = (node) => highlightSafely(highlight, node, diagnostics);
   const styling = createNodeStyling(opts, diagnostics);
   if (styling) {
     o.styling = styling;
     o.inlineStyle = (node, reserved) => styleOf(styling, node, reserved);
   }
   return o;
+}
+
+type CodeBlockNode = Extract<BlockNode, { type: "code_block" }>;
+
+function highlightSafely(
+  highlight: NonNullable<HtmlRenderOptions["highlight"]>,
+  node: CodeBlockNode,
+  diagnostics: Diagnostic[] | null,
+): string | undefined {
+  let result: unknown;
+  try {
+    result = highlight(node.value, node.lang);
+  } catch (cause) {
+    diagnostics?.push(renderError(`The highlighter failed on this code block, so it is shown plain: ${errorText(cause)}`, node.line));
+    return undefined;
+  }
+  if (typeof result === "string") return result;
+  if (result != null) diagnostics?.push(renderError(`The highlighter returned ${typeof result}, not a string, so this code block is shown plain.`, node.line));
+  return undefined;
 }
 
 function stateAttr(o: ResolvedHtmlRenderOptions, modeState: MarkdownModeState): string {
@@ -379,9 +407,16 @@ function renderBlockByDefault(
       return `<blockquote${tagAttrs}>\n${renderChildBlocks(node.children, o, modeState)}\n</blockquote>`;
 
     case "code_block": {
+      const highlighted = o.highlightCode?.(node);
+      if (o.codeFrames === true) {
+        return renderCodeFrame({
+          lang: node.lang, meta: node.meta, value: node.value, highlighted,
+          classPrefix: o.classPrefix, extraClass: style.cls, extraAttrs: `${style.attrs}${blockStateAttr}`,
+        });
+      }
       const langClass = node.lang ? ` class="language-${esc(node.lang)}"` : "";
       const metaAttr = node.meta ? ` data-meta="${esc(node.meta)}"` : "";
-      return `<pre${metaAttr}${tagAttrs}><code${langClass}>${esc(node.value)}</code></pre>`;
+      return `<pre${metaAttr}${tagAttrs}><code${langClass}>${highlighted ?? esc(node.value)}</code></pre>`;
     }
 
     case "unordered_list":

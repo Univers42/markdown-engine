@@ -1,0 +1,92 @@
+/* MarkEngine dark theme: values for the variables markengine.css reads. */
+
+[data-theme="dark"] {
+  --md-color-text: #e6edf3;
+  --md-color-bg: #0d1117;
+  --md-color-muted: #9198a1;
+  --md-color-surface: #151b23;
+  --md-color-border: #3d444d;
+  --md-color-border-strong: #656c76;
+  --md-color-link: #4493f8;
+  --md-color-link-hover: #79b8ff;
+  --md-color-focus: #4493f8;
+  --md-color-code-text: #e6edf3;
+  --md-color-code-bg: #151b23;
+  --md-color-mark-text: #e6edf3;
+  --md-color-mark-bg: #5c4a00;
+  --md-color-note: #4493f8;
+  --md-color-tip: #3fb950;
+  --md-color-info: #ab7df8;
+  --md-color-warning: #d29922;
+  --md-color-danger: #f85149;
+  --md-shadow: none;
+  --md-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --md-font-heading: var(--md-font-body);
+  --md-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --md-font-size: 1rem;
+  --md-font-size-small: 0.875rem;
+  --md-font-size-code: 0.9em;
+  --md-font-size-h1: 2rem;
+  --md-font-size-h2: 1.5rem;
+  --md-font-size-h3: 1.25rem;
+  --md-font-weight-heading: 600;
+  --md-line-height: 1.65;
+  --md-line-height-heading: 1.25;
+  --md-line-height-code: 1.5;
+  --md-content-width: 46rem;
+  --md-space-1: 0.25rem;
+  --md-space-2: 0.5rem;
+  --md-space-3: 1rem;
+  --md-space-4: 1.25rem;
+  --md-space-5: 2rem;
+  --md-radius: 8px;
+  --md-radius-small: 4px;
+  --md-duration: 120ms;
+}
+
+/* Follows the system setting until a data-theme attribute chooses. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --md-color-text: #e6edf3;
+    --md-color-bg: #0d1117;
+    --md-color-muted: #9198a1;
+    --md-color-surface: #151b23;
+    --md-color-border: #3d444d;
+    --md-color-border-strong: #656c76;
+    --md-color-link: #4493f8;
+    --md-color-link-hover: #79b8ff;
+    --md-color-focus: #4493f8;
+    --md-color-code-text: #e6edf3;
+    --md-color-code-bg: #151b23;
+    --md-color-mark-text: #e6edf3;
+    --md-color-mark-bg: #5c4a00;
+    --md-color-note: #4493f8;
+    --md-color-tip: #3fb950;
+    --md-color-info: #ab7df8;
+    --md-color-warning: #d29922;
+    --md-color-danger: #f85149;
+    --md-shadow: none;
+    --md-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --md-font-heading: var(--md-font-body);
+    --md-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --md-font-size: 1rem;
+    --md-font-size-small: 0.875rem;
+    --md-font-size-code: 0.9em;
+    --md-font-size-h1: 2rem;
+    --md-font-size-h2: 1.5rem;
+    --md-font-size-h3: 1.25rem;
+    --md-font-weight-heading: 600;
+    --md-line-height: 1.65;
+    --md-line-height-heading: 1.25;
+    --md-line-height-code: 1.5;
+    --md-content-width: 46rem;
+    --md-space-1: 0.25rem;
+    --md-space-2: 0.5rem;
+    --md-space-3: 1rem;
+    --md-space-4: 1.25rem;
+    --md-space-5: 2rem;
+    --md-radius: 8px;
+    --md-radius-small: 4px;
+    --md-duration: 120ms;
+  }
+}

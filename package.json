@@ -11,7 +11,8 @@
     "./dom": "./dom.ts",
     "./react": "./react.tsx",
     "./tables": "./tableConfig.ts",
-    "./terminal": "./terminal.ts"
+    "./terminal": "./terminal.ts",
+    "./styles/*": "./styles/*"
   },
   "peerDependencies": {
     "react": "^19.0.0",

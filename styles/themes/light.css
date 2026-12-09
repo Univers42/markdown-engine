@@ -1,0 +1,46 @@
+/* MarkEngine light theme: values for the variables markengine.css reads. */
+
+:root,
+[data-theme="light"] {
+  --md-color-text: #1f2328;
+  --md-color-bg: #ffffff;
+  --md-color-muted: #59636e;
+  --md-color-surface: #f6f8fa;
+  --md-color-border: #d1d9e0;
+  --md-color-border-strong: #8c959f;
+  --md-color-link: #0969da;
+  --md-color-link-hover: #0550ae;
+  --md-color-focus: #0969da;
+  --md-color-code-text: #1f2328;
+  --md-color-code-bg: #f6f8fa;
+  --md-color-mark-text: #1f2328;
+  --md-color-mark-bg: #fff8c5;
+  --md-color-note: #0969da;
+  --md-color-tip: #1a7f37;
+  --md-color-info: #8250df;
+  --md-color-warning: #9a6700;
+  --md-color-danger: #cf222e;
+  --md-shadow: none;
+  --md-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --md-font-heading: var(--md-font-body);
+  --md-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --md-font-size: 1rem;
+  --md-font-size-small: 0.875rem;
+  --md-font-size-code: 0.9em;
+  --md-font-size-h1: 2rem;
+  --md-font-size-h2: 1.5rem;
+  --md-font-size-h3: 1.25rem;
+  --md-font-weight-heading: 600;
+  --md-line-height: 1.65;
+  --md-line-height-heading: 1.25;
+  --md-line-height-code: 1.5;
+  --md-content-width: 46rem;
+  --md-space-1: 0.25rem;
+  --md-space-2: 0.5rem;
+  --md-space-3: 1rem;
+  --md-space-4: 1.25rem;
+  --md-space-5: 2rem;
+  --md-radius: 8px;
+  --md-radius-small: 4px;
+  --md-duration: 120ms;
+}

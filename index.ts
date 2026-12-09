@@ -102,6 +102,19 @@ export { parseDocument, type ParsedDocument } from "./markdown/document";
  */
 export type { Diagnostic, DiagnosticSeverity } from "./markdown/diagnostics";
 /**
+ * The problems visible in a parsed tree (duplicate heading ids, undefined or
+ * unused footnotes, uneven table rows, dropped container attributes, empty
+ * links, unsafe URLs), sorted by line. Lines come from `positions: true`.
+ *
+ * @example
+ * ```ts
+ * import { lintBlocks, parse } from "markengine";
+ * const warnings = lintBlocks(parse("# A\n\n# A\n", { positions: true }));
+ * // [{ code: "duplicate-heading-id", line: 3, … }]
+ * ```
+ */
+export { lintBlocks } from "./markdown/lint";
+/**
  * Image source policy for the README HTML subset: an absolute https: URL or
  * a path under one of the given media prefixes, else "" (render no image).
  *

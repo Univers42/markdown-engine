@@ -58,6 +58,7 @@ export { parse, parseInline } from "./parser";
 export { parseDocument } from "./document";
 export type { ParsedDocument } from "./document";
 export type { Diagnostic, DiagnosticSeverity } from "./diagnostics";
+export { lintBlocks } from "./lint";
 
 // ─── Renderers ───────────────────────────────────────────────────────────────
 export { renderHtml } from "./renderers/html";

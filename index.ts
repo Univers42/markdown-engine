@@ -264,3 +264,14 @@ export { bareUrlToLinkSource, hostnameFromUrl, isSingleBareUrl } from "./markdow
  * ```
  */
 export { containsBareUrlShape } from "./markdown/parserInlineMatchers";
+
+/**
+ * Diagnostics as text for a terminal or a CI log: one entry per diagnostic,
+ * with the source line quoted and the hint under it.
+ *
+ * @example
+ * import { formatDiagnostics, parseDocument } from "markengine";
+ * const { diagnostics } = parseDocument(source);
+ * if (diagnostics.length > 0) console.error(formatDiagnostics(diagnostics, source, { file: "README.md" }));
+ */
+export { formatDiagnostics, type FormatDiagnosticsOptions } from "./markdown/formatDiagnostics";

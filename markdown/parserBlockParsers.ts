@@ -69,13 +69,36 @@ export function parseFencedCode(ctx: ParseContext): BlockNode {
   return { type: 'code_block', lang, meta, value };
 }
 
-export function parseMathBlock(ctx: ParseContext): BlockNode {
-  advance(ctx); // skip opening $$
-  const lines: string[] = [];
+// `$$` display math. The opener line may carry the formula's first line
+// (`$$ a = b`) or the whole formula (`$$x^2$$`), and a line ending in `$$`
+// closes the block. A `$$body$$` followed by more text is not a block: it
+// stays in its paragraph, where it becomes inline math.
+function startsMathBlock(trimmed: string): boolean {
+  if (!trimmed.startsWith('$$')) return false;
+  const closeAt = trimmed.indexOf('$$', 2);
+  return closeAt === -1 || trimmed.slice(closeAt + 2).trim() === '';
+}
+
+export function parseMathBlock(ctx: ParseContext): BlockNode | null {
+  const trimmed = ctx.lines[ctx.pos].trim();
+  if (!startsMathBlock(trimmed)) return null;
+  const opener = trimmed.slice(2);
+  const closeAt = opener.indexOf('$$');
+  if (closeAt !== -1) {
+    advance(ctx);
+    return { type: 'math_block', value: opener.slice(0, closeAt).trim() };
+  }
+  advance(ctx);
+  const lines: string[] = opener.trim() === '' ? [] : [opener.trim()];
   while (ctx.pos < ctx.lines.length) {
     const line = ctx.lines[ctx.pos].trim();
     if (line === '$$') {
       advance(ctx);
+      break;
+    }
+    if (line.endsWith('$$')) {
+      advance(ctx);
+      lines.push(line.slice(0, -2).trimEnd());
       break;
     }
     lines.push(advance(ctx));
@@ -212,7 +235,7 @@ function isParagraphBreak(ctx: ParseContext, trimmed: string): boolean {
   if (isThematicBreak(trimmed)) return true;
   if (/^#{1,6}\s/.test(trimmed)) return true;
   if (trimmed.startsWith('```') || trimmed.startsWith('~~~')) return true;
-  if (trimmed.startsWith('$$')) return true;
+  if (startsMathBlock(trimmed)) return true;
   if (trimmed.startsWith('<!--')) return true;
   if (trimmed.startsWith(':::')) return true;
   if (/^>\s/.test(trimmed) || trimmed === '>') return true;

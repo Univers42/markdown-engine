@@ -839,13 +839,18 @@ export function createInlineDispatch(
       };
     }),
     defineMatcher(["$"], (text, pos) => {
-      if (text[pos] !== "$" || text[pos + 1] === "$") return null;
-      const close = countedIndexOf(text, "$", pos + 1);
-      if (close === -1 || close === pos + 1) return null;
+      if (text[pos] !== "$") return null;
+      // `$$body$$` inside a line: the same node as `$body$`, so a display
+      // formula that shares its line with text is kept instead of dropped.
+      const width = text[pos + 1] === "$" ? 2 : 1;
+      const close = countedIndexOf(text, "$".repeat(width), pos + width);
+      if (close === -1) return null;
+      const value = text.slice(pos + width, close);
+      if (value.trim() === "") return null;
       return {
         start: pos,
-        end: close + 1,
-        node: { type: "math_inline", value: text.slice(pos + 1, close) },
+        end: close + width,
+        node: { type: "math_inline", value: width === 2 ? value.trim() : value },
       };
     }),
     defineMatcher(["!"], matchReferenceImage),

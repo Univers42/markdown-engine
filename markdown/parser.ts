@@ -44,6 +44,7 @@ import {
   parseToggle,
 } from "./parserBlockNested";
 
+import { coerceMarkdownInput } from "./input";
 import { restAsSourceText } from "./parserBlockContext";
 import { enterNesting, leaveNesting } from "./nestingDepth";
 import { nestHtmlBlocks } from "./htmlSubset/nest";
@@ -63,13 +64,14 @@ export interface RichParseOptions {
 
 // The subset parse refuses input over 200 KB whole (UTF-8 bytes): a partial
 // README would render as something its author never wrote.
-export function parse(markdown: string, options?: RichParseOptions): BlockNode[] {
-  if (!options?.htmlSubset) return parseDocument(markdown);
+export function parse(input: string, options?: RichParseOptions): BlockNode[] {
+  const markdown = coerceMarkdownInput(input);
+  if (!options?.htmlSubset) return parseBlocksOfSource(markdown);
   if (exceedsUtf8Bytes(markdown, MAX_SUBSET_INPUT_BYTES)) return [];
-  return runInHtmlSubsetSession(markdown.length, () => parseDocument(markdown));
+  return runInHtmlSubsetSession(markdown.length, () => parseBlocksOfSource(markdown));
 }
 
-function parseDocument(markdown: string): BlockNode[] {
+function parseBlocksOfSource(markdown: string): BlockNode[] {
   const allLines = markdown.split("\n");
   const frontMatter = parseFrontMatter(allLines);
   const { lines, definitions } = collectRefDefinitions(

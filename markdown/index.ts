@@ -55,6 +55,9 @@ export { isInlineNode, isBlockNode } from "./ast";
 
 // ─── Parser ──────────────────────────────────────────────────────────────────
 export { parse, parseInline } from "./parser";
+export { parseDocument } from "./document";
+export type { ParsedDocument } from "./document";
+export type { Diagnostic, DiagnosticSeverity } from "./diagnostics";
 
 // ─── Renderers ───────────────────────────────────────────────────────────────
 export { renderHtml } from "./renderers/html";

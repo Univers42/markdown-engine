@@ -80,6 +80,28 @@ export { parseInlineMarkdown } from "./markdown/inlineMarkdown";
  */
 export { parse, parseInline, type RichParseOptions } from "./markdown/parser";
 /**
+ * The entry point that cannot throw: takes any value, normalises it (BOM,
+ * line endings, NUL) and returns the blocks with a list of diagnostics.
+ *
+ * @example
+ * ```ts
+ * import { parseDocument } from "markengine";
+ * const { blocks, diagnostics } = parseDocument(untrustedInput);
+ * for (const d of diagnostics) console.warn(d.code, d.message);
+ * ```
+ */
+export { parseDocument, type ParsedDocument } from "./markdown/document";
+/**
+ * One problem the engine found. `code` is stable; `message` is for people.
+ *
+ * @example
+ * ```ts
+ * import type { Diagnostic } from "markengine";
+ * const errors = (list: Diagnostic[]) => list.filter((d) => d.severity === "error");
+ * ```
+ */
+export type { Diagnostic, DiagnosticSeverity } from "./markdown/diagnostics";
+/**
  * Image source policy for the README HTML subset: an absolute https: URL or
  * a path under one of the given media prefixes, else "" (render no image).
  *

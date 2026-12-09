@@ -67,6 +67,28 @@ test("parse + every renderer never throw on 400 fuzzed documents", () => {
   }
 });
 
+test("parseDocument never throws and reports nothing on 400 fuzzed documents with hostile bytes", () => {
+  const random = createRandom(0xd0c5afe);
+  const HOSTILE = ["\r\n", "\r", "\0", "\uFEFF", "\u2028", "\uD800", "\t", "$$", "$$x$$ y"];
+  for (let sample = 0; sample < 400; sample++) {
+    let source = sample % 3 === 0
+      ? randomSoup(random, 5 + Math.floor(random() * 300))
+      : randomStructured(random);
+    for (let cut = 0; cut < 4; cut++) {
+      const at = Math.floor(random() * (source.length + 1));
+      source = source.slice(0, at) + HOSTILE[Math.floor(random() * HOSTILE.length)] + source.slice(at);
+    }
+    const input = sample % 5 === 0 ? [source] : source;
+    let result;
+    assert.doesNotThrow(() => {
+      result = E.parseDocument(input, { htmlSubset: sample % 2 === 0 });
+    }, `parseDocument threw on sample ${sample}: ${JSON.stringify(source)}`);
+    assert.ok(Array.isArray(result.blocks));
+    assert.deepStrictEqual(result.diagnostics, [], `sample ${sample}: ${JSON.stringify(source)}`);
+    assert.doesNotThrow(() => E.renderHtml(result.blocks), `renderHtml sample ${sample}`);
+  }
+});
+
 test("inline canonicalization converges (never oscillates) on 400 fuzzed lines", () => {
   // The editor's real invariant: canonicalizing SETTLES. Adversarial soup can
   // take a few passes (a stray "~" merging against a serialized "~x~" forms

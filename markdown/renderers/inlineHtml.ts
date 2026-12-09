@@ -42,6 +42,8 @@ export interface InlineHtmlOptions {
   // The block renderer's styling hook, asked for links, images and code:
   // `cls` and `attrs` are escaped and space-prefixed, ready to write.
   styleOf?: (node: InlineNode, reserved: readonly string[]) => { cls: string; attrs: string };
+  // The footnote section's link for a reference; undefined keeps the default.
+  footnoteRef?: (label: string) => string | undefined;
 }
 
 export interface ResolvedVariable {
@@ -254,7 +256,7 @@ function renderRareInlineNode(node: InlineNode, options: ResolvedInlineHtmlOptio
     case "variable":
       return renderVariable(node, options);
     case "footnote_ref":
-      return `<sup>[${esc(node.label)}]</sup>`;
+      return options.footnoteRef?.(node.label) ?? `<sup>[${esc(node.label)}]</sup>`;
     case "html_element":
       return renderHtmlElementToHtml(node, (child) => renderInlineNodeToHtml(child, options), options.externalLinks);
     default:

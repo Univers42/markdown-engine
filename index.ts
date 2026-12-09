@@ -311,3 +311,36 @@ export type { RenderContext, RenderOverride, RenderOverrides } from "./markdown/
  * // [{ level: 1, id: "guide", text: "Guide", line: undefined }, { level: 2, id: "install", ... }]
  */
 export { collectHeadings, type HeadingEntry } from "./markdown/headings";
+
+/**
+ * Rewrite a tree: children first, then the node. Return the node, a
+ * replacement, or null to remove it. The input is never mutated.
+ *
+ * @example
+ * import { mapBlocks, parse } from "markengine";
+ * mapBlocks(parse("# A\n\ntext"), (node) => (node.type === "heading" ? { ...node, level: 2 } : node));
+ */
+export { mapBlocks, type BlockMapper } from "./markdown/mapBlocks";
+
+/**
+ * A transform that leaves no two headings with the same id (`intro`, `intro-1`, …).
+ *
+ * @example
+ * import { parse, renderHtml, uniqueHeadingIds } from "markengine";
+ * renderHtml(parse("# Intro\n\n# Intro"), { transform: [uniqueHeadingIds()] });
+ */
+export { uniqueHeadingIds } from "./markdown/headings";
+
+/**
+ * A transform that replaces a `[[toc]]` or `[toc]` paragraph by a nested list
+ * of links to the headings. Put it after `uniqueHeadingIds()`.
+ *
+ * @example
+ * import { parse, renderHtml, tableOfContents, uniqueHeadingIds } from "markengine";
+ * renderHtml(parse("[[toc]]\n\n## Install\n\n## Use"), {
+ *   transform: [uniqueHeadingIds(), tableOfContents({ minLevel: 2, maxLevel: 3 })],
+ *   headingAnchors: true,
+ *   footnotes: "section",
+ * });
+ */
+export { tableOfContents, type TableOfContentsOptions } from "./markdown/tableOfContents";

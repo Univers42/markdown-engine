@@ -35,7 +35,8 @@ import {
   type NodeStylingOptions,
 } from "./nodeStyling";
 import { parseHtmlFragment } from "../htmlSubset/nest";
-import { renderInlineNodesToHtml, type InlineHtmlOptions } from "./inlineHtml";
+import { inlineNodesToPlainText, renderInlineNodesToHtml, type InlineHtmlOptions } from "./inlineHtml";
+import { gatherFootnotes } from "./footnoteSection";
 import { renderHtmlElementToHtml } from "./htmlSubset";
 import {
   resolveIndexedMarkdownMode,
@@ -52,6 +53,10 @@ export type BlockTransform = (blocks: BlockNode[]) => BlockNode[];
 export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOptions {
   /** `false` leaves out the editor's `data-block-state` and `data-mode` attributes. Default true. */
   blockState?: boolean;
+  /** `true` adds a permalink after the text of every heading that has an id. Default false. */
+  headingAnchors?: boolean;
+  /** `"section"` gathers the footnote definitions into one numbered section at the end, with links both ways. */
+  footnotes?: "section";
   /** Rewrites of the tree, applied in order before rendering. */
   transform?: BlockTransform[];
   wrapperClass?: string;
@@ -69,7 +74,9 @@ type ResolvedHtmlRenderOptions = Required<
     "wrapperClass" | "externalLinks" | "classPrefix" | "sanitizeHtml" | "mode" | "blockState"
   >
 > &
-  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode"> & {
+  Pick<HtmlRenderOptions, "blockModes" | "resolveBlockMode" | "headingAnchors"> & {
+    /** Present only with `footnotes: "section"`. */
+    footnoteRef?: InlineHtmlOptions["footnoteRef"];
     /** Present only when the caller gave overrides. */
     hooks?: RenderHooks;
     inlineOverride?: InlineHtmlOptions["override"];
@@ -117,7 +124,7 @@ export function renderHtml(
   blocks: BlockNode[],
   opts?: HtmlRenderOptions,
 ): string {
-  if (hasRenderOverrides(opts) || opts?.transform != null) return renderHtmlGuarded(blocks, opts, null).html;
+  if (hasRenderOverrides(opts) || opts?.transform != null || opts?.footnotes === "section") return renderHtmlGuarded(blocks, opts, null).html;
   const o = resolveOptions(opts, null);
   return wrapArticle(renderTopLevelBlocks(blocks, o), o);
 }
@@ -140,12 +147,20 @@ export function renderHtmlGuarded(
 ): { html: string; blocks: BlockNode[] } {
   const o = resolveOptions(opts, diagnostics);
   if (opts && hasRenderOverrides(opts)) installHooks(o, createRenderHooks(opts, diagnostics));
-  const blocks = applyTransforms(asBlocks(input, diagnostics), opts?.transform, diagnostics);
+  let blocks = applyTransforms(asBlocks(input, diagnostics), opts?.transform, diagnostics);
+  const notes = opts?.footnotes === "section" ? gatherFootnotes(blocks, o.classPrefix) : null;
+  if (notes) {
+    blocks = notes.blocks;
+    o.footnoteRef = notes.reference;
+  }
   let html = "";
   for (let index = 0; index < blocks.length; index++) {
     if (index > 0) html += "\n";
     html += renderGuardedBlock(blocks, index, o, diagnostics);
   }
+  const section = notes?.html((def) =>
+    renderGuardedBlock([{ type: "document", children: def.children, line: def.line }], 0, o, diagnostics));
+  if (section) html += html ? `\n${section}` : section;
   return { html: wrapArticle(html, o), blocks };
 }
 
@@ -354,7 +369,10 @@ function renderBlockByDefault(
     case "heading": {
       const tag = `h${node.level}`;
       const id = node.id ? ` id="${esc(node.id)}"` : "";
-      return `<${tag}${id}${tagAttrs}>${renderInlines(node.children, o)}</${tag}>`;
+      const anchor = o.headingAnchors === true && node.id
+        ? `<a class="${o.classPrefix}-heading-anchor" href="#${esc(node.id)}" aria-label="Permalink: ${esc(inlineNodesToPlainText(node.children))}">#</a>`
+        : "";
+      return `<${tag}${id}${tagAttrs}>${renderInlines(node.children, o)}${anchor}</${tag}>`;
     }
 
     case "blockquote":
@@ -535,6 +553,7 @@ function renderInlines(
     externalLinks: o.externalLinks,
     override: o.inlineOverride,
     styleOf: o.inlineStyle,
+    footnoteRef: o.footnoteRef,
   });
 }
 

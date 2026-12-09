@@ -3,6 +3,7 @@
 // and HTML elements are included.
 
 import { isBlockNode, type BlockNode } from "./ast";
+import { mapBlocks } from "./mapBlocks";
 import { inlineNodesToPlainText } from "./renderers/inlineHtml";
 
 export interface HeadingEntry {
@@ -47,4 +48,29 @@ function walk(blocks: BlockNode[], out: HeadingEntry[]): void {
         break;
     }
   }
+}
+
+/**
+ * A transform that leaves no two headings with the same id: the second
+ * `intro` becomes `intro-1`, the third `intro-2`, and a heading without an id
+ * becomes `section`. A counter per id keeps a document of identical headings
+ * linear.
+ */
+export function uniqueHeadingIds(): (blocks: BlockNode[]) => BlockNode[] {
+  return (blocks) => {
+    const used = new Set<string>();
+    const next = new Map<string, number>();
+    return mapBlocks(blocks, (node) => {
+      if (node.type !== "heading") return node;
+      const base = node.id || "section";
+      let id = base;
+      if (used.has(id)) {
+        let suffix = next.get(base) ?? 1;
+        do id = `${base}-${suffix++}`; while (used.has(id));
+        next.set(base, suffix);
+      }
+      used.add(id);
+      return id === node.id ? node : { ...node, id };
+    });
+  };
 }

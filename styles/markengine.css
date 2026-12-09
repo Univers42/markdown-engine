@@ -261,3 +261,46 @@
 
   .markdown-body pre { white-space: pre-wrap; }
 }
+
+/* Heading permalinks: shown on hover and on keyboard focus. */
+.markdown-body .md-heading-anchor {
+  margin-left: var(--md-space-2);
+  color: var(--md-color-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.markdown-body :is(h1, h2, h3, h4, h5, h6):hover > .md-heading-anchor,
+.markdown-body .md-heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Table of contents */
+.markdown-body .md-container-toc {
+  box-shadow: none;
+  font-size: var(--md-font-size-small);
+}
+
+.markdown-body .md-container-toc ul { list-style: none; padding-left: var(--md-space-3); }
+.markdown-body .md-container-toc > ul { padding-left: 0; }
+.markdown-body .md-container-toc a { text-decoration: none; }
+.markdown-body .md-container-toc a:hover { text-decoration: underline; }
+
+/* Footnote section */
+.markdown-body .md-footnotes {
+  margin-top: var(--md-space-5);
+  padding-top: var(--md-space-3);
+  border-top: 1px solid var(--md-color-border);
+  color: var(--md-color-muted);
+  font-size: var(--md-font-size-small);
+}
+
+.markdown-body .md-footnote-ref a,
+.markdown-body .md-footnote-backref {
+  text-decoration: none;
+}
+
+.markdown-body :is(.md-footnotes li, .md-footnote-ref a):target {
+  background: var(--md-color-mark-bg);
+  color: var(--md-color-mark-text);
+}

@@ -28,7 +28,7 @@ export function isWordKind(kind: string): boolean {
 }
 
 /** `md-callout md-callout-note`, or `md-callout` alone when the kind is not a word. */
-export function kindClassName(prefix: string, block: "callout" | "container", kind: string): string {
+export function kindClassName(prefix: string, block: "callout" | "container" | "diagram", kind: string): string {
   const base = `${prefix}-${block}`;
   return isWordKind(kind) ? `${base} ${base}-${kind}` : base;
 }

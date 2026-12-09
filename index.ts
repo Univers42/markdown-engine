@@ -323,6 +323,17 @@ export { collectHeadings, type HeadingEntry } from "./markdown/headings";
 export { mapBlocks, type BlockMapper } from "./markdown/mapBlocks";
 
 /**
+ * Render options with every documentation feature on: heading anchors and
+ * attributes, unique ids, `[[toc]]`, footnote section, code frames, block
+ * attributes and tabs. Style fences and raw HTML stay off. `overrides` win.
+ *
+ * @example
+ * import { docsPreset, parse, renderHtml } from "markengine";
+ * renderHtml(parse("[[toc]]\n\n## Install"), docsPreset({ highlight: myHighlighter }));
+ */
+export { docsPreset } from "./markdown/docsPreset";
+
+/**
  * A transform that reads `{.class #id --property=value}` after a heading's text
  * onto the heading. Put it before `uniqueHeadingIds()`.
  *

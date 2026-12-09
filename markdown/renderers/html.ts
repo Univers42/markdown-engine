@@ -68,6 +68,12 @@ export interface HtmlRenderOptions extends RenderOverrideOptions, NodeStylingOpt
   codeFrames?: boolean;
   /** The host's highlighter: HTML for a block's code, used as is. Undefined or null leaves the code plain. */
   highlight?: (code: string, lang: string) => string | null | undefined;
+  /** Renders TeX: HTML for `tex`, display or inline. Null, undefined or a throw leaves the source shown. */
+  math?: (tex: string, display: boolean) => string | null | undefined;
+  /** Renders a mermaid, graphviz, dot, plantuml or d2 fence: HTML, or null to keep the code. */
+  diagram?: (kind: string, source: string) => string | null | undefined;
+  /** Read by renderDocument: turns the front matter's text into data, such as parsed YAML. */
+  frontMatter?: (text: string) => unknown;
   /** `true` adds a permalink after the text of every heading that has an id. Default false. */
   headingAnchors?: boolean;
   /** `"section"` gathers the footnote definitions into one numbered section at the end, with links both ways. */
@@ -94,6 +100,10 @@ type ResolvedHtmlRenderOptions = Required<
     tabGroups?: number;
     /** The caller's `highlight`, made safe: a failure is reported and gives undefined. */
     highlightCode?: (node: CodeBlockNode) => string | undefined;
+    /** The caller's `math`, made safe. */
+    mathHtml?: (tex: string, display: boolean, line?: number) => string | undefined;
+    /** The caller's `diagram`, made safe, asked only for diagram fences. */
+    diagramHtml?: (node: CodeBlockNode) => string | undefined;
     /** Present only with `footnotes: "section"`. */
     footnoteRef?: InlineHtmlOptions["footnoteRef"];
     /** Present only when the caller gave overrides. */
@@ -117,7 +127,19 @@ function resolveOptions(opts: HtmlRenderOptions | undefined, diagnostics: Diagno
   const o: ResolvedHtmlRenderOptions = { ...defaults, ...opts };
   if (o.blockState !== false) o.blockState = true;
   const highlight = opts?.highlight;
-  if (typeof highlight === "function") o.highlightCode = (node) => highlightSafely(highlight, node, diagnostics);
+  if (typeof highlight === "function") {
+    o.highlightCode = (node) => callSafely(() => highlight(node.value, node.lang), "highlighter", "code block", node.line, diagnostics);
+  }
+  const math = opts?.math;
+  if (typeof math === "function") {
+    o.mathHtml = (tex, display, line) => callSafely(() => math(tex, display), "math hook", "formula", line, diagnostics);
+  }
+  const diagram = opts?.diagram;
+  if (typeof diagram === "function") {
+    o.diagramHtml = (node) => DIAGRAM_KINDS.has(node.lang.toLowerCase())
+      ? callSafely(() => diagram(node.lang.toLowerCase(), node.value), "diagram hook", "diagram", node.line, diagnostics)
+      : undefined;
+  }
   const styling = createNodeStyling(opts, diagnostics);
   if (styling) {
     o.styling = styling;
@@ -128,20 +150,25 @@ function resolveOptions(opts: HtmlRenderOptions | undefined, diagnostics: Diagno
 
 type CodeBlockNode = Extract<BlockNode, { type: "code_block" }>;
 
-function highlightSafely(
-  highlight: NonNullable<HtmlRenderOptions["highlight"]>,
-  node: CodeBlockNode,
+const DIAGRAM_KINDS = new Set(["mermaid", "graphviz", "dot", "plantuml", "d2"]);
+
+/** A caller's hook: its string, or undefined, reported, when it throws or returns another type. */
+function callSafely(
+  call: () => unknown,
+  hook: string,
+  subject: string,
+  line: number | undefined,
   diagnostics: Diagnostic[] | null,
 ): string | undefined {
   let result: unknown;
   try {
-    result = highlight(node.value, node.lang);
+    result = call();
   } catch (cause) {
-    diagnostics?.push(renderError(`The highlighter failed on this code block, so it is shown plain: ${errorText(cause)}`, node.line));
+    diagnostics?.push(renderError(`The ${hook} failed on this ${subject}, so it is shown plain: ${errorText(cause)}`, line));
     return undefined;
   }
   if (typeof result === "string") return result;
-  if (result != null) diagnostics?.push(renderError(`The highlighter returned ${typeof result}, not a string, so this code block is shown plain.`, node.line));
+  if (result != null) diagnostics?.push(renderError(`The ${hook} returned ${typeof result}, not a string, so this ${subject} is shown plain.`, line));
   return undefined;
 }
 
@@ -427,6 +454,11 @@ function renderBlockByDefault(
 
     case "code_block": {
       if (o.styleBlocks === true && isStyleFence(node)) return `<style>\n${node.value.replace(/</g, "\\3c ")}\n</style>`;
+      const drawn = o.diagramHtml?.(node);
+      if (drawn !== undefined) {
+        const kind = esc(kindClassName(o.classPrefix, "diagram", node.lang.toLowerCase()));
+        return `<div class="${kind}${style.cls}"${style.attrs}${blockStateAttr}>${drawn}</div>`;
+      }
       const highlighted = o.highlightCode?.(node);
       if (o.codeFrames === true) {
         return renderCodeFrame({
@@ -466,7 +498,7 @@ function renderBlockByDefault(
     }
 
     case "math_block":
-      return `<div class="${o.classPrefix}-math-block${style.cls}"${style.attrs}${blockStateAttr}>${esc(node.value)}</div>`;
+      return `<div class="${o.classPrefix}-math-block${style.cls}"${style.attrs}${blockStateAttr}>${o.mathHtml?.(node.value, true, node.line) ?? esc(node.value)}</div>`;
 
     case "html_block":
       if (o.sanitizeHtml) return `<!-- sanitized html block -->`;
@@ -628,6 +660,7 @@ function renderInlines(
     override: o.inlineOverride,
     styleOf: o.inlineStyle,
     footnoteRef: o.footnoteRef,
+    math: o.mathHtml && ((tex) => o.mathHtml?.(tex, false)),
   });
 }
 

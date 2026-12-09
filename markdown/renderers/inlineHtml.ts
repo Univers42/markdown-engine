@@ -28,6 +28,8 @@ export interface InlineHtmlOptions {
   externalLinks?: boolean;
   resolveInternalLinkTitle?: (pageId: string) => { title: string; icon?: string } | null;
   renderInlineMath?: (source: string) => string;
+  // The block renderer's math hook, made safe: HTML, or undefined for the source.
+  math?: (source: string) => string | undefined;
   renderInlineMathAsSource?: boolean;
   // When set, links render as their raw `[text](url)` source instead of an <a> —
   // the inline "reveal" the editor's Ctrl/Cmd-click link editor toggles on, so a
@@ -182,6 +184,8 @@ function renderCode(node: Extract<InlineNode, { type: "code" }>, options: Resolv
 
 function renderInlineMath(node: Extract<InlineNode, { type: "math_inline" }>, options: ResolvedInlineHtmlOptions): string {
   if (options.renderInlineMathAsSource) return esc(`$${node.value}$`);
+  const html = options.math?.(node.value);
+  if (html !== undefined) return `<span class="${options.classPrefix}-math-inline">${html}</span>`;
   const rendered = options.renderInlineMath?.(node.value);
   if (rendered) return `<span class="math-inline" data-inline-type="math_inline" data-inline-math-source="${esc(node.value)}" contenteditable="false">${rendered}</span>`;
   return `<span class="${options.classPrefix}-math-inline">${esc(node.value)}</span>`;

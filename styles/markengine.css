@@ -241,6 +241,10 @@
   text-align: center;
 }
 
+/* A drawn diagram or formula (math and diagram hooks) scales down to the column. */
+.markdown-body .md-diagram { padding: var(--md-space-2) 0; overflow-x: auto; text-align: center; }
+.markdown-body .md-diagram :is(svg, img) { max-width: 100%; height: auto; }
+
 .markdown-body .md-footnote {
   display: flex;
   gap: var(--md-space-2);

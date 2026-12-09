@@ -41,6 +41,9 @@ jobs:
       - name: Lint
         run: make lint
 
+      - name: Site generator bundle
+        run: npm run build:site && node site/dist/markengine.cjs --help
+
       - name: Parser coverage
         run: npm run coverage:parsers
 

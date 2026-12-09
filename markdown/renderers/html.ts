@@ -548,7 +548,7 @@ function renderBlockByDefault(
 
 /** A tab's name: its params, less any `{…}` attributes when they are read. */
 function paramsText(o: ResolvedHtmlRenderOptions): (params: string) => string {
-  return (params) => (o.blockAttributes === true ? splitBlockAttributes(params).params : params);
+  return (params) => (o.blockAttributes === true ? splitBlockAttributes(params).params ?? "" : params);
 }
 
 function renderTaskItemContent(

@@ -1,0 +1,10 @@
+/* The site's own frame around the article: header, skip link and page title. */
+@layer markengine.site {
+  body { margin: 0; background: var(--md-color-bg); color: var(--md-color-text); }
+  .me-skip { position: absolute; left: -999px; }
+  .me-skip:focus { left: 1rem; top: 1rem; z-index: 10; padding: 0.5rem 1rem; background: var(--md-color-surface); }
+  .me-header { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--md-color-border); }
+  .me-brand { font-weight: 600; color: inherit; text-decoration: none; }
+  .me-main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .me-title { margin-top: 0; }
+}

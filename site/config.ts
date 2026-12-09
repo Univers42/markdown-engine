@@ -23,6 +23,8 @@ export async function loadConfig(root: string, overrides: Partial<SiteConfig> = 
     staticDir: "static",
     render: {},
     templates: {},
+    editUrl: "",
+    lastUpdated: false,
     ...loaded,
     ...overrides,
   };

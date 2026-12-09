@@ -3,8 +3,10 @@
 // every problem returned as a diagnostic with its file. Nothing here throws
 // for a bad page: the page is reported and the rest of the site still builds.
 
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, posix, relative, sep } from "node:path";
+import { basename, dirname, join, posix, relative, sep } from "node:path";
+import { escapeHtml } from "../renderCore";
 import type { Diagnostic } from "../markdown/diagnostics";
 import { docsPreset } from "../markdown/docsPreset";
 import { parseDocument } from "../markdown/document";
@@ -16,8 +18,10 @@ import lightCss from "../styles/themes/light.css";
 import siteCss from "./site.css";
 import { loadConfig } from "./config";
 import { parseFrontMatter, type FrontMatter } from "./frontMatter";
-import { defaultTemplates } from "./layout";
-import type { Page, Site, SiteConfig } from "./types";
+import { defaultTemplates, tagRoute } from "./layout";
+import { buildSidebar, readingOrder } from "./nav";
+import { numberPrefix } from "./routes";
+import type { Category, Page, Site, SiteConfig } from "./types";
 import { isPageFile, outputFileOf, routeOf } from "./routes";
 
 export interface FileDiagnostic extends Diagnostic {
@@ -31,6 +35,8 @@ export interface BuildResult {
   diagnostics: FileDiagnostic[];
   /** Page sources by file, for printing diagnostics with their line. */
   sources: Map<string, string>;
+  /** The site the templates saw; absent when nothing was built. */
+  site?: Site;
 }
 
 /** Builds the site in `root`. */
@@ -57,12 +63,13 @@ export async function build(root: string, overrides: Partial<SiteConfig> = {}): 
     routes.set(page.route, file);
     pages.push(page);
   }
-  const site = siteOf(config, pages);
+  const site = siteOf(config, pages, readCategories(config.docsDir, pages, diagnostics));
+  const tagPages = tagPagesOf(pages, site);
   rmSync(config.outDir, { recursive: true, force: true });
   if (existsSync(config.staticDir)) cpSync(config.staticDir, config.outDir, { recursive: true });
   write(join(config.outDir, "assets", "markengine.css"), [markengineCss, lightCss, darkCss, highContrastCss, siteCss].join("\n"));
-  for (const page of pages) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
-  return { config, pages, diagnostics, sources };
+  for (const page of [...pages, ...tagPages]) write(join(config.outDir, outputFileOf(page.route)), site.templates.page(page, site));
+  return { config, pages, diagnostics, sources, site };
 }
 
 function renderPage(file: string, source: string, config: SiteConfig, diagnostics: FileDiagnostic[]): Page | undefined {
@@ -72,24 +79,95 @@ function renderPage(file: string, source: string, config: SiteConfig, diagnostic
   const data = (rendered.frontMatter?.data ?? {}) as FrontMatter;
   if (data.draft === true) return undefined;
   const h1 = rendered.headings.find((heading) => heading.level === 1)?.text;
-  return {
+  const title = text(data.title) || h1 || posix.basename(file).replace(/\.[^.]+$/, "");
+  const page: Page = {
     file,
     route: routeOf(file, data.slug),
-    title: text(data.title) || h1 || posix.basename(file).replace(/\.[^.]+$/, ""),
+    title,
     description: text(data.description),
     html: rendered.html,
     headings: rendered.headings,
     data,
+    label: text(data.sidebar_label) || title,
+    position: typeof data.sidebar_position === "number" ? data.sidebar_position : numberPrefix(posix.basename(file)),
   };
+  if (config.lastUpdated) page.updated = lastCommitDate(join(config.docsDir, file));
+  return page;
 }
 
-function siteOf(config: SiteConfig, pages: Page[]): Site {
+function siteOf(config: SiteConfig, pages: Page[], categories: Map<string, Category>): Site {
+  const sidebar = buildSidebar(pages, categories);
+  const byRoute = new Map(pages.map((page) => [page.route, page]));
   return {
     config,
     pages,
+    sidebar,
+    order: readingOrder(sidebar).flatMap((route) => byRoute.get(route) ?? []),
     templates: { ...defaultTemplates, ...config.templates },
     href: (path) => (/^[a-z][a-z\d+.-]*:/i.test(path) ? path : config.baseUrl + path.replace(/^\/+/, "")),
   };
+}
+
+/** Each folder's `_category_.json`, by folder path; a file that is not valid JSON is reported. */
+function readCategories(docsDir: string, pages: Page[], diagnostics: FileDiagnostic[]): Map<string, Category> {
+  const categories = new Map<string, Category>();
+  const folders = new Set(pages.flatMap((page) => {
+    const parts = page.file.split("/").slice(0, -1);
+    return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
+  }));
+  for (const folder of folders) {
+    const file = join(docsDir, folder, "_category_.json");
+    if (!existsSync(file)) continue;
+    try {
+      const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
+      const value = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+      categories.set(folder, {
+        label: typeof value.label === "string" ? value.label : undefined,
+        position: typeof value.position === "number" ? value.position : undefined,
+        collapsed: typeof value.collapsed === "boolean" ? value.collapsed : undefined,
+      });
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : String(cause);
+      diagnostics.push({ file: `${folder}/_category_.json`, code: "render-error", severity: "error", message: `The category file is not valid JSON, so the folder keeps its name: ${detail}` });
+    }
+  }
+  return categories;
+}
+
+/** One page per tag listing the pages that carry it, and `/tags/` listing the tags. */
+function tagPagesOf(pages: Page[], site: Site): Page[] {
+  const byTag = new Map<string, Page[]>();
+  for (const page of pages) {
+    const tags = Array.isArray(page.data.tags) ? page.data.tags : [];
+    for (const tag of tags) byTag.set(tag, [...(byTag.get(tag) ?? []), page]);
+  }
+  if (byTag.size === 0) return [];
+  const listPage = (route: string, title: string, links: [string, string][]): Page => ({
+    file: "",
+    route,
+    title,
+    description: "",
+    html: `<article class="markdown-body"><h1>${escapeHtml(title)}</h1>\n<ul>${links.map(([href, label]) => `<li><a href="${escapeHtml(site.href(href))}">${escapeHtml(label)}</a></li>`).join("")}</ul></article>`,
+    headings: [],
+    data: {},
+    label: title,
+    position: Infinity,
+  });
+  const tags = [...byTag.keys()].sort((a, b) => a.localeCompare(b));
+  return [
+    listPage("/tags/", "Tags", tags.map((tag) => [tagRoute(tag), `${tag} (${byTag.get(tag)?.length ?? 0})`])),
+    ...tags.map((tag) => listPage(tagRoute(tag), `Tagged “${tag}”`, (byTag.get(tag) ?? []).map((page) => [page.route, page.title]))),
+  ];
+}
+
+/** The date of the file's last commit, or undefined outside git. */
+function lastCommitDate(file: string): string | undefined {
+  try {
+    const date = execFileSync("git", ["log", "-1", "--format=%cs", "--", basename(file)], { cwd: dirname(file), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 10_000 }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** The page files under `dir`, `/`-separated and sorted; names starting with `_` or `.` are skipped. */

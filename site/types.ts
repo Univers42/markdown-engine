@@ -21,6 +21,10 @@ export interface SiteConfig {
   render: HtmlRenderOptions;
   /** Replacements for the default templates. */
   templates: Partial<Templates>;
+  /** Prefix of the "Edit this page" link; the page's path is appended. Empty: no link. */
+  editUrl: string;
+  /** `true` shows each page's last commit date, read from git. */
+  lastUpdated: boolean;
 }
 
 export interface Page {
@@ -33,11 +37,38 @@ export interface Page {
   html: string;
   headings: HeadingEntry[];
   data: FrontMatter;
+  /** The name in the sidebar: `sidebar_label`, else the title. */
+  label: string;
+  /** Order among its siblings: `sidebar_position`, else the file name's number prefix. */
+  position: number;
+  /** The last commit date, `YYYY-MM-DD`, when `lastUpdated` is on and git knows the file. */
+  updated?: string;
+}
+
+/** A sidebar entry: a page, or a folder of entries that may have its own page. */
+export interface NavItem {
+  label: string;
+  route?: string;
+  position: number;
+  /** Absent for a page; a folder's entries, sorted. */
+  children?: NavItem[];
+  collapsed?: boolean;
+}
+
+/** What a folder's `_category_.json` may say. */
+export interface Category {
+  label?: string;
+  position?: number;
+  collapsed?: boolean;
 }
 
 export interface Site {
   config: SiteConfig;
   pages: Page[];
+  /** Built from the docs folder's tree. */
+  sidebar: NavItem[];
+  /** The pages in sidebar order, for previous and next. */
+  order: Page[];
   templates: Templates;
   /** The URL of a file in the output folder, under the base URL. */
   href(path: string): string;
@@ -50,4 +81,9 @@ export interface Templates {
   head: Template;
   header: Template;
   footer: Template;
+  sidebar: Template;
+  breadcrumbs: Template;
+  toc: Template;
+  pageFooter: Template;
+  pager: Template;
 }

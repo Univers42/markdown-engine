@@ -23,6 +23,11 @@
   box-sizing: inherit;
 }
 
+/* :where() keeps this reset weaker than every spacing rule below. */
+.markdown-body :where(p, ul, ol, dl, pre, table, blockquote, figure, h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
 /* Vertical rhythm: one rule spaces every block. */
 .markdown-body > * + *,
 .markdown-body blockquote > * + *,
@@ -35,9 +40,6 @@
   margin-top: var(--md-space-3);
 }
 
-.markdown-body :is(p, ul, ol, dl, pre, table, blockquote, figure, h1, h2, h3, h4, h5, h6) {
-  margin: 0;
-}
 
 /* Headings */
 .markdown-body :is(h1, h2, h3, h4, h5, h6) {

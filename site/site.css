@@ -83,7 +83,9 @@
   @media (max-width: 48rem) {
     .me-layout, .me-layout:not(:has(.me-toc)) { grid-template-columns: minmax(0, 1fr); }
     .me-menu-button { display: inline-block; }
-    .me-search input { width: 9rem; }
+    .me-header { gap: 0.5rem; padding: 0.6rem 1rem; }
+    .me-search { flex: 1; min-width: 0; }
+    .me-search input { width: 100%; box-sizing: border-box; }
     .me-sidebar { display: none; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--md-color-border); }
     .me-menu-toggle:checked ~ .me-layout .me-sidebar { display: block; }
   }

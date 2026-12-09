@@ -44,6 +44,9 @@ jobs:
       - name: Site generator bundle
         run: npm run build:site && node site/dist/markengine.cjs --help
 
+      - name: User guide (strict build)
+        run: node site/dist/markengine.cjs build docs/guide --strict
+
       - name: Parser coverage
         run: npm run coverage:parsers
 

@@ -30,7 +30,11 @@ export function buildSidebar(pages: Page[], categories: Map<string, Category>): 
     const dir = posix.dirname(page.file) === "." ? "" : posix.dirname(page.file);
     const isIndex = /^(index|readme)\.[^.]+$/i.test(posix.basename(page.file));
     if (isIndex && dir !== "") folderOf(dir).route = page.route;
-    else folderOf(dir).children?.push({ label: page.label, route: page.route, position: page.position });
+    else {
+      // The home page leads the sidebar unless it sets its own position.
+      const home = page.route === "/" && typeof page.data.sidebar_position !== "number";
+      folderOf(dir).children?.push({ label: page.label, route: page.route, position: home ? -Infinity : page.position });
+    }
   }
   sortItems(root.children ?? []);
   return root.children ?? [];

@@ -35,8 +35,8 @@ test("nav: routes drop number prefixes, the sidebar sorts by position", async ()
   const { result } = await built(DOCS);
   assert.deepStrictEqual(result.pages.map((p) => p.route).sort(), ["/", "/guide/", "/guide/advanced/", "/guide/basics/", "/zeta/"]);
   const labels = (items) => items.map((i) => (i.children ? [i.label, labels(i.children)] : i.label));
-  assert.deepStrictEqual(labels(result.site.sidebar), ["Zeta", ["The guide", ["Basics first", "Advanced"]], "Home"]);
-  assert.deepStrictEqual(result.site.order.map((p) => p.route), ["/zeta/", "/guide/", "/guide/basics/", "/guide/advanced/", "/"]);
+  assert.deepStrictEqual(labels(result.site.sidebar), ["Home", "Zeta", ["The guide", ["Basics first", "Advanced"]]]);
+  assert.deepStrictEqual(result.site.order.map((p) => p.route), ["/", "/zeta/", "/guide/", "/guide/basics/", "/guide/advanced/"]);
 });
 
 test("nav: the page carries its sidebar, trail, contents and neighbours", async () => {
@@ -47,7 +47,7 @@ test("nav: the page carries its sidebar, trail, contents and neighbours", async 
   assert.match(page, /<nav class="me-breadcrumbs" aria-label="Breadcrumbs"><ol><li><a href="\/guide\/">The guide<\/a><\/li><li aria-current="page">Advanced<\/li><\/ol><\/nav>/);
   assert.match(page, /<li class="me-toc-2"><a href="#one">One<\/a><\/li><li class="me-toc-3"><a href="#two">Two<\/a><\/li>/);
   assert.match(page, /rel="prev" href="\/guide\/basics\/"><span>Previous<\/span>Basics first/);
-  assert.match(page, /rel="next" href="\/"><span>Next<\/span>Home/);
+  assert.ok(!page.includes(`rel="next"`), "the last page in the sidebar has no next");
   assert.match(page, /href="https:\/\/example.org\/edit\/02-guide\/02-advanced.md">Edit this page/);
 });
 

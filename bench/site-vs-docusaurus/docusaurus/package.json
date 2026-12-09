@@ -1,0 +1,11 @@
+{
+  "name": "markengine-bench-docusaurus",
+  "private": true,
+  "description": "The Docusaurus side of bench/site-vs-docusaurus; not a dependency of the engine.",
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  }
+}

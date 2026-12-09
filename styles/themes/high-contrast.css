@@ -26,6 +26,7 @@
   --md-font-size: 1rem;
   --md-font-size-small: 0.875rem;
   --md-font-size-code: 0.9em;
+  --md-font-size-hero: clamp(2.25rem, 6vw, 3.5rem);
   --md-font-size-h1: 2rem;
   --md-font-size-h2: 1.5rem;
   --md-font-size-h3: 1.25rem;
@@ -34,6 +35,7 @@
   --md-line-height-heading: 1.25;
   --md-line-height-code: 1.5;
   --md-content-width: 46rem;
+  --md-column-min: 14rem;
   --md-space-1: 0.25rem;
   --md-space-2: 0.5rem;
   --md-space-3: 1rem;

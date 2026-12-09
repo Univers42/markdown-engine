@@ -304,3 +304,77 @@
   background: var(--md-color-mark-bg);
   color: var(--md-color-mark-text);
 }
+
+/*
+ * Layout containers, written as ::: blocks:
+ *   :::columns > :::column [1-4]     side by side, wrapping when narrow
+ *   :::grid [{cols=2|3|4}] > :::card [Title]
+ *   :::hero                           a centred opening
+ */
+.markdown-body :is(.md-container-columns, .md-container-row, .md-container-column, .md-container-grid, .md-container-hero) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.markdown-body :is(.md-container-columns, .md-container-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-space-4);
+}
+
+.markdown-body .md-container-column {
+  flex: 1 1 var(--md-column-min);
+  min-width: 0;
+}
+
+.markdown-body .md-container-column[data-params^="2"] { flex-grow: 2; }
+.markdown-body .md-container-column[data-params^="3"] { flex-grow: 3; }
+.markdown-body .md-container-column[data-params^="4"] { flex-grow: 4; }
+
+/* As many columns as fit, never more than --md-grid-columns. */
+.markdown-body .md-container-grid {
+  --md-grid-columns: 3;
+  --md-grid-gaps: calc((var(--md-grid-columns) - 1) * var(--md-space-4));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--md-column-min), (100% - var(--md-grid-gaps)) / var(--md-grid-columns)), 1fr));
+  gap: var(--md-space-4);
+}
+
+.markdown-body .md-container-grid[data-params*="cols=2"] { --md-grid-columns: 2; }
+.markdown-body .md-container-grid[data-params*="cols=4"] { --md-grid-columns: 4; }
+
+.markdown-body :is(.md-container-columns, .md-container-row, .md-container-grid) > * + * {
+  margin-top: 0;
+}
+
+.markdown-body .md-container-card {
+  min-width: 0;
+}
+
+.markdown-body .md-container-card[data-params]::before {
+  display: block;
+  margin-bottom: var(--md-space-2);
+  content: attr(data-params);
+  color: var(--md-color-link);
+  font-family: var(--md-font-heading);
+  font-weight: var(--md-font-weight-heading);
+}
+
+.markdown-body .md-container-hero {
+  padding: var(--md-space-5) 0;
+  text-align: center;
+}
+
+.markdown-body .md-container-hero h1 {
+  border-bottom: 0;
+  font-size: var(--md-font-size-hero);
+}
+
+.markdown-body .md-container-hero > p {
+  max-width: 40rem;
+  margin-inline: auto;
+  color: var(--md-color-muted);
+}

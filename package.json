@@ -47,7 +47,7 @@
     "dev:engine": "tsc -p tsconfig.json --outDir dist --module commonjs --moduleResolution node10 --ignoreDeprecations 5.0 --declaration false --target ES2022 --watch --preserveWatchOutput",
     "start": "vite preview --host --port 3000 --strictPort",
     "dev": "concurrently -k -n ENGINE,VITE -c cyan,green \"npm:dev:engine\" \"vite --host --port 3000 --strictPort\"",
-    "build:site": "esbuild site/cli.ts --bundle --platform=node --format=cjs --target=node22 --loader:.css=text --banner:js=\"#!/usr/bin/env node\" --outfile=site/dist/markengine.cjs"
+    "build:site": "esbuild site/cli.ts --bundle --platform=node --format=cjs --target=node22 --loader:.css=text --loader:.mjs=text --banner:js=\"#!/usr/bin/env node\" --outfile=site/dist/markengine.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

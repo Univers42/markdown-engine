@@ -76,7 +76,7 @@ function bundleToDisk(entry) {
       format: "cjs",
       alias: { react: reactStubPath },
       outfile: tmpFile,
-      loader: { ".css": "text" },
+      loader: { ".css": "text", ".mjs": "text" },
       tsconfig: join(MARKENGINE_ROOT, "tsconfig.json"),
     });
     try {
